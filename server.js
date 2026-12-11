@@ -26,6 +26,15 @@ http.createServer(function (req, res) {
   var u = new URL(req.url, 'http://x'), p = u.pathname, now = Date.now();
   if (p === '/' || p === '/index.html') return send(res, HTML, 'text/html; charset=utf-8');
   if (p === '/healthz') return send(res, 'ok', 'text/plain');
+  var em = /^\/engine\/([A-Za-z0-9._-]+)$/.exec(p);
+  if (em) {
+    var fp = path.join(__dirname, 'engine', em[1]);
+    return fs.readFile(fp, function (err, buf) {
+      if (err) { res.writeHead(404); return res.end('not found'); }
+      var type = /\.wasm$/.test(fp) ? 'application/wasm' : /\.js$/.test(fp) ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8';
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' }); res.end(buf);
+    });
+  }
   if (p === '/api/info') return send(res, JSON.stringify({ ips: ips(), port: PORT, now: now }));
   var code = u.searchParams.get('room') || '';
   if (!/^\d{4}$/.test(code)) return send(res, '{"error":"room","now":' + now + '}');
