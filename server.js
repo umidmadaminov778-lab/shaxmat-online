@@ -26,12 +26,12 @@ http.createServer(function (req, res) {
   var u = new URL(req.url, 'http://x'), p = u.pathname, now = Date.now();
   if (p === '/' || p === '/index.html') return send(res, HTML, 'text/html; charset=utf-8');
   if (p === '/healthz') return send(res, 'ok', 'text/plain');
-  var em = /^\/engine\/([A-Za-z0-9._-]+)$/.exec(p);
+  var em = /^\/(engine|assets)\/([A-Za-z0-9._-]+)$/.exec(p);
   if (em) {
-    var fp = path.join(__dirname, 'engine', em[1]);
+    var fp = path.join(__dirname, em[1], em[2]);
     return fs.readFile(fp, function (err, buf) {
       if (err) { res.writeHead(404); return res.end('not found'); }
-      var type = /\.wasm$/.test(fp) ? 'application/wasm' : /\.js$/.test(fp) ? 'text/javascript; charset=utf-8' : 'text/plain; charset=utf-8';
+      var type = /\.wasm$/.test(fp) ? 'application/wasm' : /\.js$/.test(fp) ? 'text/javascript; charset=utf-8' : /\.png$/.test(fp) ? 'image/png' : /\.webmanifest$/.test(fp) ? 'application/manifest+json' : 'text/plain; charset=utf-8';
       res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'public, max-age=86400' }); res.end(buf);
     });
   }

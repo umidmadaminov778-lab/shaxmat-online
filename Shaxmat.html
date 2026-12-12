@@ -2,7 +2,14 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#81b64c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shaxmat">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
 <title>Shaxmat</title>
 <style>
 :root{
@@ -37,7 +44,7 @@ main{display:flex;gap:22px;justify-content:center;align-items:flex-start;padding
 .avatar.w{background:#fff;color:#333}.avatar.b{background:#333;color:#fff}
 .pname{font-weight:700}
 .pinfo{flex:1;min-width:0}
-.caps{font-size:17px;color:var(--muted);font-family:"Segoe UI Symbol","DejaVu Sans",serif;letter-spacing:-3px;white-space:nowrap;overflow:hidden;height:20px}
+.caps{font-size:17px;color:var(--muted);white-space:nowrap;overflow:hidden;height:20px;display:flex;align-items:center}
 .caps .adv{letter-spacing:0;font-family:inherit;font-size:13px;margin-left:8px;font-weight:700;color:var(--muted)}
 .clock{font-variant-numeric:tabular-nums;font-size:24px;font-weight:700;padding:6px 14px;border-radius:8px;background:var(--panel2);color:var(--muted);min-width:108px;text-align:right;border:1px solid var(--line);transition:all .2s}
 .clock.run{background:#fff;color:#222;box-shadow:0 0 0 2px var(--accent)}
@@ -167,7 +174,79 @@ body.dark .code{color:var(--accent)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:12px;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.3);animation:toast 3s forwards;font-weight:600}
 @keyframes toast{0%{opacity:0;transform:translate(-50%,20px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 
+
+button{touch-action:manipulation}
+.mstrip{display:none;gap:4px;overflow-x:auto;white-space:nowrap;padding:2px;scrollbar-width:none;font-size:13px;min-height:28px;align-items:center}
+.mstrip::-webkit-scrollbar{display:none}
+.mstrip span{flex:none}
+.mstrip .sm{padding:3px 7px;border-radius:6px;background:var(--panel2);font-weight:700;display:inline-flex;align-items:center;gap:3px}
+.mstrip .n{color:var(--muted);padding:0 1px 0 4px}
+.mstrip .sm.cur{background:var(--accent);color:#fff}
+.mstrip .cico{min-width:16px;height:16px;font-size:9px}
+#revCard{display:flex;flex-direction:column}
+.rvMTabs{display:none;gap:6px;padding:6px 12px}
+.rvMTabs button{flex:1;padding:8px 4px;border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--text);font-weight:700;font-size:13px}
+.rvMTabs button.on{border-color:var(--accent);background:var(--accent);color:#fff}
+@media (max-width:760px){
+ :root{--bs:min(calc(100vw - 12px),calc(100vh - 215px))}
+ header{padding:6px 8px;padding-top:calc(6px + env(safe-area-inset-top));gap:5px}
+ .logo>span[data-i]{display:none}
+ main{padding:6px 6px calc(10px + env(safe-area-inset-bottom));gap:8px}
+ .boardCol{gap:3px}
+ .mstrip{display:flex}
+ .pbar{min-height:38px;gap:8px;padding:1px 2px}
+ .avatar{width:32px;height:32px;font-size:20px;border-radius:7px}
+ .pname{font-size:14px}
+ .clock{font-size:19px;min-width:82px;padding:4px 9px}
+ .side{width:var(--bs)}
+ #gameCard .moves{display:none}
+ .status{padding:9px 12px;font-size:15px}
+ .reacts{padding:8px 8px 0;gap:3px}
+ .reacts button{font-size:20px;padding:6px 0}
+ .tools{gap:5px;padding:8px}
+ .tbtn{padding:7px 1px;font-size:10px;gap:2px}
+ .tbtn .i{font-size:18px}
+ .info{display:none}
+ .overlay{align-items:flex-end;padding:0}
+ .modal{width:100%;border-radius:18px 18px 0 0;max-height:90vh;padding:18px 14px calc(18px + env(safe-area-inset-bottom));animation:sheetIn .28s cubic-bezier(.2,.9,.3,1)}
+ .modal h2{font-size:20px}
+ .rvMTabs{display:flex;order:3}
+ .rvHead{order:0}.rvExplain{order:1}.rvNav{order:2}.rv-sum{order:4}.rv-key{order:5}.rv-mv{order:6}
+ #revCard[data-mt="key"] .rv-sum,#revCard[data-mt="key"] .rv-mv,#revCard[data-mt="sum"] .rv-key,#revCard[data-mt="sum"] .rv-mv,#revCard[data-mt="mv"] .rv-sum,#revCard[data-mt="mv"] .rv-key{display:none}
+ .rvMoments{max-height:none}
+ #rvMoves{max-height:none;border-top:0}
+ .rvHead .hbtn span{display:none}
+ .rvNav button{padding:10px}
+ .rx{font-size:56px}
+ .mode{padding:10px;gap:10px}.mode .mi{font-size:26px;width:36px}.mode b{font-size:15px}.mode small{font-size:12px}
+ .opt{margin-top:12px}.seg button{padding:8px 2px;min-width:52px;font-size:14px}
+ .modal .row.stick{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--panel);margin:12px -14px 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom))}
+}
+@media (max-height:520px) and (orientation:landscape){
+ :root{--bs:calc(100vh - 112px)}
+ header{padding:4px 10px}
+ .pbar{min-height:32px}
+ .avatar{width:28px;height:28px;font-size:18px}
+ .clock{font-size:17px;padding:2px 8px}
+}
+@keyframes sheetIn{from{transform:translateY(100%)}to{transform:none}}
+
 /* donalar to'plamlari */
+.ps .o{stroke:#1e1e1e;stroke-width:2.6;stroke-linejoin:round}
+.ps.b .o{stroke:#000}
+.ps .dt{fill:none;stroke:#1e1e1e;stroke-width:2.4;stroke-linecap:round}
+.ps.b .dt{stroke:#d9d4cc}
+.ps .dt .fc{stroke:none;fill:#1e1e1e}.ps.b .dt .fc{fill:#d9d4cc}
+.ps-gold.w .o,.ps-gold.w .dt{stroke:#6b4a00}.ps-gold.w .fc{fill:#6b4a00}
+.ps-gold.b .o{stroke:#161c22}.ps-gold.b .dt{stroke:#f2f5f8}.ps-gold.b .fc{fill:#f2f5f8}
+.ps-wood.w .o,.ps-wood.w .dt{stroke:#5b3a17}.ps-wood.w .fc{fill:#5b3a17}
+.ps-wood.b .o{stroke:#1a0d04}.ps-wood.b .dt{stroke:#e9c99a}.ps-wood.b .fc{fill:#e9c99a}
+.ps-glass.w .o,.ps-glass.w .dt{stroke:#4b6d93}.ps-glass.w .fc{fill:#4b6d93}
+.ps-glass.b .o{stroke:#0a0f16}.ps-glass.b .dt{stroke:#cfe0f2}.ps-glass.b .fc{fill:#cfe0f2}
+.ps-neon.w .o,.ps-neon.w .dt{stroke:#00d9f5;stroke-width:3}.ps-neon.w .fc{fill:#00d9f5}
+.ps-neon.b .o,.ps-neon.b .dt{stroke:#ff3fd4;stroke-width:3}.ps-neon.b .fc{fill:#ff3fd4}
+.caps svg{width:19px;height:19px;margin-right:-6px;filter:none;vertical-align:top}
+
 .ps{filter:drop-shadow(0 3px 2px rgba(0,0,0,.35))}
 .ps text{font-family:"Segoe UI Symbol","DejaVu Sans","Noto Sans Symbols2",serif;paint-order:stroke;stroke-linejoin:round}
 .ps.w text{stroke:#1e1e1e;stroke-width:4}.ps.b text{stroke:#000;stroke-width:3}
@@ -659,6 +738,7 @@ var Chess = (function () {
 
 <main>
   <div class="boardCol">
+    <div class="mstrip" id="mstrip"></div>
     <div class="pbar" id="barTop"></div>
     <div class="boardWrap" id="boardWrap">
       <div class="board" id="board"></div>
@@ -686,15 +766,16 @@ var Chess = (function () {
       </div>
       <div class="info" id="info"></div>
     </div>
-    <div class="card" id="revCard" style="display:none">
+    <div class="card" id="revCard" style="display:none" data-mt="key">
       <div class="rvHead"><b>📊 <span data-i="analysis">Tahlil</span></b><span id="rvEngine"></span><button class="hbtn" id="rvClose">✕ <span data-i="backToGame">O'yinga qaytish</span></button></div>
-      <div id="rvSummary"></div>
-      <svg id="rvGraph" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+      <div class="rv-sum"><div id="rvSummary"></div>
+      <svg id="rvGraph" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
       <div class="rvExplain" id="rvExplain"></div>
       <div class="rvNav"><button id="rvFirst">⏮</button><button id="rvPrev">◀</button><button id="rvNext">▶</button><button id="rvLast">⏭</button></div>
-      <div id="rvTabs"></div>
-      <div class="rvMoments" id="rvMoments"></div>
-      <div class="moves" id="rvMoves"></div>
+      <div class="rvMTabs" id="rvMTabs"><button data-t="key" class="on" data-i="t_key">Lahzalar</button><button data-t="sum" data-i="t_sum">Xulosa</button><button data-t="mv" data-i="t_mv">Yurishlar</button></div>
+      <div class="rv-key"><div id="rvTabs"></div>
+      <div class="rvMoments" id="rvMoments"></div></div>
+      <div class="rv-mv"><div class="moves" id="rvMoves"></div></div>
     </div>
   </div>
 </main>
@@ -706,7 +787,7 @@ var Chess = (function () {
 'use strict';
 // ================== TARJIMALAR ==================
 var T = {
-uz:{appTitle:"Shaxmat",design:"Dizayn",board:"Doska",pieces:"Donalar",analysis:"Tahlil",analyzing:"O'yin tahlil qilinmoqda…",engineSF:"Stockfish dvigateli ishlayapti",engineBuiltin:"Ichki dvigatel (taxminiy)",
+uz:{appTitle:"Shaxmat",t_key:"Lahzalar",t_sum:"Xulosa",t_mv:"Yurishlar",design:"Dizayn",board:"Doska",pieces:"Donalar",analysis:"Tahlil",analyzing:"O'yin tahlil qilinmoqda…",engineSF:"Stockfish dvigateli ishlayapti",engineBuiltin:"Ichki dvigatel (taxminiy)",
  accuracy:"Aniqlik",backToGame:"O'yinga qaytish",yourMistakes:"Qayerda xato qilingan",missedChances:"O'tkazib yuborilgan imkoniyatlar",greatMoves:"Ajoyib yurishlar",
  noMistakes:"Jiddiy xato yo'q — zo'r o'yin!",noMissed:"O'tkazib yuborilgan imkoniyat yo'q",bestWas:"Eng yaxshisi",line:"Davomi",cancel:"Bekor qilish",startPos:"Boshlang'ich holat",
  c_brilliant:"Brilliant",c_great:"Ajoyib yurish",c_best:"Eng yaxshi",c_excellent:"A'lo",c_good:"Yaxshi",c_inaccuracy:"Noaniqlik",c_mistake:"Xato",c_miss:"Imkoniyat boy berildi",c_blunder:"Qo'pol xato",
@@ -738,7 +819,7 @@ uz:{appTitle:"Shaxmat",design:"Dizayn",board:"Doska",pieces:"Donalar",analysis:"
  rematchWait:"Raqib qayta o'yinni tasdiqlashi kutilmoqda…",rematchAsk:"Raqib qayta o'ynashni taklif qildi",connLost:"Server bilan aloqa uzildi…",
  dark:"Tun rejimi",light:"Kun rejimi",gameOver:"O'yin tugadi",join:"Kirish",create:"Yaratish",info:"Maslahat: donani sudrab yoki bosib yuring. Sariq nuqtalar — maxsus yurishlar (rokirovka, yo'l-yo'lakay urish, almashtirish).",
  easyD:"Boshlovchilar uchun",mediumD:"Havaskorlar uchun",hardD:"Kuchli o'yinchilar uchun",draws:"Durang"},
-ru:{appTitle:"Шахматы",design:"Дизайн",board:"Доска",pieces:"Фигуры",analysis:"Анализ",analyzing:"Анализ партии…",engineSF:"Работает движок Stockfish",engineBuiltin:"Встроенный движок (приблизительно)",
+ru:{appTitle:"Шахматы",t_key:"Моменты",t_sum:"Итоги",t_mv:"Ходы",design:"Дизайн",board:"Доска",pieces:"Фигуры",analysis:"Анализ",analyzing:"Анализ партии…",engineSF:"Работает движок Stockfish",engineBuiltin:"Встроенный движок (приблизительно)",
  accuracy:"Точность",backToGame:"Вернуться к игре",yourMistakes:"Где были ошибки",missedChances:"Упущенные возможности",greatMoves:"Отличные ходы",
  noMistakes:"Серьёзных ошибок нет — отличная игра!",noMissed:"Упущенных возможностей нет",bestWas:"Лучший ход",line:"Продолжение",cancel:"Отмена",startPos:"Начальная позиция",
  c_brilliant:"Блестящий ход",c_great:"Отличный ход",c_best:"Лучший",c_excellent:"Превосходно",c_good:"Хорошо",c_inaccuracy:"Неточность",c_mistake:"Ошибка",c_miss:"Упущенная возможность",c_blunder:"Зевок",
@@ -770,7 +851,7 @@ ru:{appTitle:"Шахматы",design:"Дизайн",board:"Доска",pieces:"�
  rematchWait:"Ждём, пока соперник подтвердит реванш…",rematchAsk:"Соперник предлагает реванш",connLost:"Связь с сервером потеряна…",
  dark:"Ночной режим",light:"Дневной режим",gameOver:"Игра окончена",join:"Войти",create:"Создать",info:"Совет: ходите перетаскиванием или щелчком. Жёлтые точки — особые ходы (рокировка, взятие на проходе, превращение).",
  easyD:"Для начинающих",mediumD:"Для любителей",hardD:"Для сильных игроков",draws:"Ничья"},
-en:{appTitle:"Chess",design:"Design",board:"Board",pieces:"Pieces",analysis:"Analysis",analyzing:"Analyzing the game…",engineSF:"Stockfish engine is running",engineBuiltin:"Built-in engine (approximate)",
+en:{appTitle:"Chess",t_key:"Moments",t_sum:"Summary",t_mv:"Moves",design:"Design",board:"Board",pieces:"Pieces",analysis:"Analysis",analyzing:"Analyzing the game…",engineSF:"Stockfish engine is running",engineBuiltin:"Built-in engine (approximate)",
  accuracy:"Accuracy",backToGame:"Back to game",yourMistakes:"Where mistakes were made",missedChances:"Missed opportunities",greatMoves:"Great moves",
  noMistakes:"No serious mistakes — great game!",noMissed:"No missed opportunities",bestWas:"Best was",line:"Line",cancel:"Cancel",startPos:"Starting position",
  c_brilliant:"Brilliant",c_great:"Great move",c_best:"Best",c_excellent:"Excellent",c_good:"Good",c_inaccuracy:"Inaccuracy",c_mistake:"Mistake",c_miss:"Miss",c_blunder:"Blunder",
@@ -918,7 +999,7 @@ function barHTML(c){
   var s=vs(), counts={P:8,N:2,B:2,R:2,Q:1}, have={w:{},b:{}}, mat={w:0,b:0}, V={P:1,N:3,B:3,R:5,Q:9};
   s.b.forEach(function(p){ if(!p) return; var u=p.toUpperCase(); if(u==='K') return; var cc=Chess.col(p); have[cc][u]=(have[cc][u]||0)+1; mat[cc]+=V[u]; });
   var opp=Chess.other(c), caps='';
-  ['Q','R','B','N','P'].forEach(function(u){ var n=Math.max(0,counts[u]-(have[opp][u]||0)); for(var i=0;i<n;i++) caps+=GLYPH[u]+'︎'; });
+  ['Q','R','B','N','P'].forEach(function(u){ var n=Math.max(0,counts[u]-(have[opp][u]||0)); for(var i=0;i<n;i++) caps+=pieceSVG(opp==='w'?u:u.toLowerCase()); });
   var adv = mat[c]-mat[opp];
   return '<div class="avatar '+c+'">'+GLYPH.K+'︎</div><div class="pinfo"><div class="pname">'+esc(playerName(c))+'</div><div class="caps">'+caps+(adv>0?'<span class="adv">+'+adv+'</span>':'')+'</div></div>'+
     '<div class="clock'+(G.time?'':' hide')+'" id="clk_'+c+'">'+fmt(G.clock[c])+'</div>';
@@ -932,6 +1013,7 @@ function renderMoves(){
     h+='<div class="mrow"><span class="n">'+(i/2+1)+'.</span><span class="mv'+(i===mv.length-1?' cur':'')+'">'+mv[i].san+'</span><span class="mv'+(i+1===mv.length-1?' cur':'')+'">'+(mv[i+1]?mv[i+1].san:'')+'</span></div>';
   }
   var el=$('moves'); el.innerHTML=h; el.scrollTop=el.scrollHeight;
+  renderStrip();
 }
 function updateStatus(){
   var s=cur(), st=$('status'), h;
@@ -1082,13 +1164,14 @@ function applyMove(m, opts){
     } else if(m.captured){
       SND.capture(); particles(m.to,['#ffffff','#cccccc',m.captured===m.captured.toUpperCase()?'#ffffff':'#333'],14,0.9);
     } else SND.move();
+    vib(m.captured?25:12);
     if(chk && !G.result){
-      setTimeout(function(){ SND.check(); if(!(m.flags||m.promo)) banner(t('check'),'check','⚠'); wrap.classList.remove('shake'); wrap.offsetWidth; wrap.classList.add('shake'); }, (m.flags||m.promo)?700:80);
+      setTimeout(function(){ SND.check(); vib([30,40,30]); if(!(m.flags||m.promo)) banner(t('check'),'check','⚠'); wrap.classList.remove('shake'); wrap.offsetWidth; wrap.classList.add('shake'); }, (m.flags||m.promo)?700:80);
     }
     if(G.result) setTimeout(showEnd, G.result.reason==='mate'?900:500);
   }, delay);
   if(G.mode==='online' && opts.local) sendMove(m);
-  botReactOn(m);
+  botReactOn(m); updateWake();
   maybeBot();
 }
 function checkEnd(){
@@ -1100,7 +1183,7 @@ function checkEnd(){
   else if(G.keys[Chess.boardKey(s)]>=3) G.result={winner:null,reason:'rep'};
   else if(Chess.insufficient(s)) G.result={winner:null,reason:'material'};
 }
-function setResult(r){ if(G.result) return; G.result=r; render(); renderBars(); updateStatus(); updateTools(); setTimeout(showEnd,300); }
+function setResult(r){ if(G.result) return; G.result=r; setTimeout(updateWake,0); render(); renderBars(); updateStatus(); updateTools(); setTimeout(showEnd,300); }
 
 function tryMove(from,to,dragged){
   var ms=targets.filter(function(m){return m.from===from&&m.to===to;});
@@ -1247,6 +1330,7 @@ function showEnd(){
   if(r.winner){ icon = r.reason==='mate' ? '♛︎' : '🏆'; title = t(r.winner==='w'?'whiteWins':'blackWins'); }
   else { icon='½'; title = r.reason==='stalemate' ? t('stalemate')+' '+t('draw') : t('draw'); }
   if(r.reason==='mate') title = t('checkmate')+' '+title;
+  vib([60,50,120]);
   if(r.winner && (me===null || me===r.winner)){ SND.win(); confetti(); }
   else if(r.winner) SND.lose(); else SND.draw();
   openModal('<div class="endIcon" style="color:'+(r.winner==='b'?'#333':'#f7b733')+'">'+icon+'</div><div class="endTitle">'+title+'</div><div class="endSub">'+reasonText(r)+'</div>'+
@@ -1283,7 +1367,7 @@ function showMenu(){
         '<div class="opt"><label class="t">'+t('joinRoom')+'</label><div style="display:flex;gap:8px"><input class="txt" id="iCode" maxlength="4" placeholder="'+t('roomCode')+'" style="letter-spacing:6px;text-align:center;font-size:20px" inputmode="numeric"><button class="bigbtn" style="width:auto;padding:0 22px" id="bJoin">'+t('join')+'</button></div></div><div id="oMsg"></div>';
     }
   } else {
-    oh+='<div class="row"><button class="bigbtn" id="bStart">'+t('start')+'</button></div>';
+    oh+='<div class="row stick"><button class="bigbtn" id="bStart">'+t('start')+'</button></div>';
   }
   o.innerHTML=oh;
   segBind('sLvl',function(v){cfg.level=v;save('level',v);});
@@ -1485,10 +1569,20 @@ function applyBoard(){
   st.setProperty('--light',b.l); st.setProperty('--dark',b.d);
   st.setProperty('--lbg',b.lbg||b.l); st.setProperty('--dbg',b.dbg||b.d);
 }
+// O'zimiz chizgan donalar (ichi to'liq bo'yaladi)
+var PBASE='<path d="M24 89H76V83Q76 77 70 77H30Q24 77 24 83Z"/>';
+var PSHAPE={
+  p:{f:'<path d="M36 77Q37 58 44 48H56Q63 58 64 77Z"/><path d="M35 49Q35 42 50 42Q65 42 65 49Z"/><circle cx="50" cy="28" r="11"/>',d:''},
+  r:{f:'<path d="M35 40H65L67 70H33Z"/><path d="M29 70H71V77H29Z"/><path d="M30 33H70L66 40H34Z"/><path d="M27 16H36V23H44V16H56V23H64V16H73V33H27Z"/>',d:'<path d="M36 50H64M35 60H65"/>'},
+  b:{f:'<path d="M38 65H62Q65 71 70 77H30Q35 71 38 65Z"/><path d="M35 58H65L62 65H38Z"/><path d="M50 22C35 31 31 47 37 58H63C69 47 65 31 50 22Z"/><circle cx="50" cy="16" r="5.5"/>',d:'<path d="M55 33L45 45"/>'},
+  n:{f:'<path d="M33 77C33 66 38 58 45 52C39 54 31 57 25 55C19 53 19 46 23 42L39 26C41 20 43 16 47 13L50 20C59 18 71 25 75 39C79 53 75 66 72 77Z"/>',d:'<circle class="fc" cx="40" cy="32" r="2.8"/><circle class="fc" cx="26.5" cy="47.5" r="1.6"/><path d="M57 22C67 30 71 44 69 62"/>'},
+  q:{f:'<path d="M30 70H70Q71 74 74 77H26Q29 74 30 70Z"/><path d="M28 62H72L70 70H30Z"/><path d="M28 62L19 30L35 47L35 21L45 45L50 16L55 45L65 21L65 47L81 30L72 62Z"/><circle cx="19" cy="28" r="5"/><circle cx="35" cy="19" r="5"/><circle cx="50" cy="13" r="5"/><circle cx="65" cy="19" r="5"/><circle cx="81" cy="28" r="5"/>',d:''},
+  k:{f:'<path d="M32 70H68L72 77H28Z"/><path d="M30 62H70L68 70H32Z"/><path d="M50 38C45 29 36 29 30 33C22 38 24 50 32 62H68C76 50 78 38 70 33C64 29 55 29 50 38Z"/><path d="M47 5H53V12H60V18H53V30H47V18H40V12H47Z"/>',d:'<path d="M50 39V61"/>'}
+};
 function pieceSVG(p,set){
   set=set||cfg.pieces||'classic'; if(PIECESETS.indexOf(set)<0) set='classic';
-  var c=Chess.col(p);
-  return '<svg viewBox="0 0 100 100" class="ps ps-'+set+' '+c+'"><text x="50" y="84" text-anchor="middle" font-size="88" fill="url(#pg-'+set+'-'+c+')">'+GLYPH[p.toUpperCase()]+'\uFE0E</text></svg>';
+  var c=Chess.col(p), S=PSHAPE[p.toLowerCase()];
+  return '<svg viewBox="0 0 100 100" class="ps ps-'+set+' '+c+'"><g class="o" fill="url(#pg-'+set+'-'+c+')">'+S.f+PBASE+'</g>'+(S.d?'<g class="dt">'+S.d+'</g>':'')+'</svg>';
 }
 function showDesign(){
   var h='<h2>🎨 '+t('design')+'</h2><div class="opt"><label class="t">'+t('board')+'</label><div class="dgrid" id="dBoards">';
@@ -1715,7 +1809,7 @@ function openReview(data){
 function closeReview(){
   if(!G) return; G.review=null; drawArrow(null);
   $('revCard').style.display='none'; $('gameCard').style.display='';
-  render(); renderBars();
+  render(); renderBars(); renderStrip();
 }
 function clsIcon(cls){ var c=CLS[cls]; return '<span class="cico" style="background:'+c[1]+'" title="'+t('c_'+cls)+'">'+c[0]+'</span>'; }
 function renderReviewStatic(){
@@ -1782,6 +1876,7 @@ function reviewGo(i,silent){
   if(!x) e.innerHTML='<div class="exHead">'+t('startPos')+'</div>';
   else e.innerHTML='<div class="exHead">'+clsIcon(x.cls)+' <b>'+(Math.floor((i-1)/2)+1)+((i-1)%2?'... ':'. ')+esc(x.san)+'</b> — '+t('c_'+x.cls)+'<span class="ev">'+esc(x.evA)+'</span></div><div>'+esc(x.ex)+'</div>'+
      (x.bestSan?'<div class="exBest">'+t('bestWas')+': <b>'+esc(x.bestSan)+'</b>'+(x.line&&x.line!==x.bestSan?'<br><small>'+t('line')+': '+esc(x.line)+'</small>':'')+'</div>':'');
+  renderStrip();
   var mk=document.getElementById('rvMark'); if(mk){ var px=(i/Math.max(1,n)*100).toFixed(2); mk.setAttribute('x1',px); mk.setAttribute('x2',px); }
   $('rvMoves').querySelectorAll('.mv').forEach(function(el){ el.classList.toggle('cur', +el.dataset.k===i-1); });
   var ce=$('rvMoves').querySelector('.mv.cur'), box=$('rvMoves');
@@ -1793,6 +1888,41 @@ function reviewGo(i,silent){
     else if(x.cls==='great'){ ringFx(m.to,'#5c8bb0'); }
   }
 }
+
+
+// ================== TELEFON ==================
+function vib(p){ try{ if(cfg.sound && navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+var wakeLock=null;
+function updateWake(){
+  var want = !!(G && !G.result && G.moves.length>0 && document.visibilityState==='visible');
+  try{
+    if(want && !wakeLock && navigator.wakeLock){ navigator.wakeLock.request('screen').then(function(l){ wakeLock=l; l.addEventListener('release',function(){ wakeLock=null; }); }).catch(function(){}); }
+    else if(!want && wakeLock){ wakeLock.release().catch(function(){}); wakeLock=null; }
+  }catch(e){}
+}
+document.addEventListener('visibilitychange',updateWake);
+function renderStrip(){
+  var el=$('mstrip'); if(!el || !G) return;
+  var h='', mv=G.moves, R=G.review, ci = R ? R.i-1 : mv.length-1;
+  for(var i=0;i<mv.length;i++){
+    if(i%2===0) h+='<span class="n">'+(i/2+1)+'.</span>';
+    var ic=''; if(R && R.data.list[i]){ var x=R.data.list[i]; if(['excellent','good','best'].indexOf(x.cls)<0) ic=clsIcon(x.cls); }
+    h+='<span class="sm'+(i===ci?' cur':'')+'" data-k="'+i+'">'+esc(mv[i].san)+ic+'</span>';
+  }
+  el.innerHTML=h;
+  el.querySelectorAll('.sm').forEach(function(sp){ sp.onclick=function(){ if(G.review) reviewGo(+sp.dataset.k+1); }; });
+  var c=el.querySelector('.cur'); if(c) el.scrollLeft=c.offsetLeft-el.clientWidth/2; else el.scrollLeft=el.scrollWidth;
+}
+var swp=null;
+wrap.addEventListener('touchstart',function(e){ if(G && G.review && e.touches.length===1) swp={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
+wrap.addEventListener('touchend',function(e){
+  if(!swp || !G || !G.review) { swp=null; return; }
+  var t0=e.changedTouches[0], dx=t0.clientX-swp.x, dy=t0.clientY-swp.y; swp=null;
+  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) reviewGo(G.review.i+(dx<0?1:-1));
+  else if(Math.abs(dx)<10 && Math.abs(dy)<10){ var r=wrap.getBoundingClientRect(); reviewGo(G.review.i+(t0.clientX>r.left+r.width/2?1:-1)); }
+});
+$('rvMTabs').querySelectorAll('button').forEach(function(b){ b.onclick=function(){
+  $('revCard').dataset.mt=b.dataset.t; $('rvMTabs').querySelectorAll('button').forEach(function(x){ x.classList.toggle('on',x===b); }); }; });
 
 // ================== TUGMALAR ==================
 function rematch(){
