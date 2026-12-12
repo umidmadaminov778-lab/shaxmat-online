@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#81b64c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="O'yin zali">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<title>O'yin zali</title>
+<link rel="stylesheet" href="lib/gk.css">
+<style>
+.hero{text-align:center;padding:26px 16px 6px}
+.hero h1{margin:0;font-size:clamp(26px,5vw,40px);font-weight:900}
+.hero p{margin:8px 0 0;color:var(--muted);font-size:16px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:1100px;margin:20px auto;padding:0 16px 30px}
+.game{position:relative;display:flex;flex-direction:column;border-radius:20px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:var(--shadow);transition:transform .18s,box-shadow .18s;min-height:280px}
+.game:hover{transform:translateY(-6px) scale(1.01);box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.game .art{flex:1;display:grid;place-items:center;padding:18px}
+.game .art svg{width:150px;height:150px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));transition:transform .3s}
+.game:hover .art svg{transform:rotate(-6deg) scale(1.08)}
+.game .info{padding:14px 18px 18px;background:rgba(0,0,0,.22);backdrop-filter:blur(2px)}
+.game b{display:block;font-size:24px;font-weight:900}
+.game small{display:block;opacity:.9;font-size:14px;margin-top:3px}
+.g-chess{background:linear-gradient(145deg,#8fc45a,#4b7a22)}
+.g-shashka{background:linear-gradient(145deg,#e0624f,#8e1f1f)}
+.g-nard{background:linear-gradient(145deg,#c58a4a,#6b3f1d)}
+.g-durak{background:linear-gradient(145deg,#3f8fd8,#1c3f7a)}
+.badge{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:800}
+.foot{text-align:center;color:var(--muted);font-size:13px;padding:0 16px 30px}
+@media (max-width:760px){.hero{padding:16px 12px 0}.games{grid-template-columns:1fr 1fr;gap:10px;margin:14px auto;padding:0 10px 20px}.game{min-height:190px;border-radius:16px}.game .art{padding:10px}.game .art svg{width:86px;height:86px}.game .info{padding:10px 12px 12px}.game b{font-size:18px}.game small{font-size:11px}.badge{display:none}}
+</style>
+</head>
+<body>
+<div class="hero"><h1>🎲 <span data-i="home"></span></h1><p data-i="hallSub"></p></div>
+<div class="games">
+  <a class="game g-chess" href="shaxmat.html">
+    <span class="badge">🤖 · 🌐 · 📊</span>
+    <div class="art"><svg viewBox="0 0 100 100"><g fill="#fff" stroke="#24380f" stroke-width="2.6" stroke-linejoin="round"><path d="M33 77C33 66 38 58 45 52C39 54 31 57 25 55C19 53 19 46 23 42L39 26C41 20 43 16 47 13L50 20C59 18 71 25 75 39C79 53 75 66 72 77Z"/><path d="M24 89H76V83Q76 77 70 77H30Q24 77 24 83Z"/></g><circle cx="40" cy="32" r="2.8" fill="#24380f"/><path d="M57 22C67 30 71 44 69 62" fill="none" stroke="#24380f" stroke-width="2.4" stroke-linecap="round"/></svg></div>
+    <div class="info"><b data-i="g_chess"></b><small data-i="g_chessD"></small></div>
+  </a>
+  <a class="game g-shashka" href="shashka.html">
+    <span class="badge">8×8 · 10×10</span>
+    <div class="art"><svg viewBox="0 0 100 100">
+      <defs><radialGradient id="dw" cx=".4" cy=".35"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d2c4"/></radialGradient><radialGradient id="db" cx=".4" cy=".35"><stop offset="0" stop-color="#555"/><stop offset="1" stop-color="#111"/></radialGradient></defs>
+      <ellipse cx="38" cy="66" rx="28" ry="10" fill="#111"/><rect x="10" y="52" width="56" height="14" fill="#111"/><ellipse cx="38" cy="52" rx="28" ry="10" fill="url(#db)" stroke="#000" stroke-width="1.5"/>
+      <ellipse cx="62" cy="48" rx="28" ry="10" fill="#bdb4a3"/><rect x="34" y="34" width="56" height="14" fill="#cfc7b8"/><ellipse cx="62" cy="34" rx="28" ry="10" fill="url(#dw)" stroke="#8a8170" stroke-width="1.5"/>
+      <ellipse cx="62" cy="34" rx="17" ry="6" fill="none" stroke="#a89e8a" stroke-width="1.5"/></svg></div>
+    <div class="info"><b data-i="g_shashka"></b><small data-i="g_shashkaD"></small></div>
+  </a>
+  <a class="game g-nard" href="nard.html">
+    <span class="badge">🎲🎲</span>
+    <div class="art"><svg viewBox="0 0 100 100">
+      <g transform="rotate(-12 34 52)"><rect x="12" y="30" width="44" height="44" rx="9" fill="#fff" stroke="#3d220e" stroke-width="2"/><g fill="#c0392b"><circle cx="24" cy="42" r="4.5"/><circle cx="44" cy="42" r="4.5"/><circle cx="34" cy="52" r="4.5"/><circle cx="24" cy="62" r="4.5"/><circle cx="44" cy="62" r="4.5"/></g></g>
+      <g transform="rotate(14 68 50)"><rect x="46" y="28" width="44" height="44" rx="9" fill="#fff" stroke="#3d220e" stroke-width="2"/><g fill="#222"><circle cx="58" cy="40" r="4.5"/><circle cx="78" cy="40" r="4.5"/><circle cx="58" cy="50" r="4.5"/><circle cx="78" cy="50" r="4.5"/><circle cx="58" cy="60" r="4.5"/><circle cx="78" cy="60" r="4.5"/></g></g></svg></div>
+    <div class="info"><b data-i="g_nard"></b><small data-i="g_nardD"></small></div>
+  </a>
+  <a class="game g-durak" href="durak.html">
+    <span class="badge">36 🂠</span>
+    <div class="art"><svg viewBox="0 0 100 100">
+      <g stroke="#1c3f7a" stroke-width="1.5"><g transform="rotate(-20 50 85)"><rect x="32" y="20" width="36" height="52" rx="5" fill="#fff"/><text x="38" y="34" font-size="11" font-weight="700" fill="#222" stroke="none">A</text><text x="50" y="56" font-size="22" text-anchor="middle" fill="#222" stroke="none">♠</text></g>
+      <g><rect x="32" y="18" width="36" height="52" rx="5" fill="#fff"/><text x="38" y="32" font-size="11" font-weight="700" fill="#c0392b" stroke="none">K</text><text x="50" y="54" font-size="22" text-anchor="middle" fill="#c0392b" stroke="none">♥</text></g>
+      <g transform="rotate(20 50 85)"><rect x="32" y="20" width="36" height="52" rx="5" fill="#fff"/><text x="38" y="34" font-size="11" font-weight="700" fill="#c0392b" stroke="none">Q</text><text x="50" y="56" font-size="22" text-anchor="middle" fill="#c0392b" stroke="none">♦</text></g></g></svg></div>
+    <div class="info"><b data-i="g_durak"></b><small data-i="g_durakD"></small></div>
+  </a>
+</div>
+<div class="foot" data-i="hallFoot"></div>
+<script src="lib/gk.js"></script>
+<script>
+GK.addT({
+  uz:{hallSub:"Do'stlaringiz bilan onlayn yoki bot bilan o'ynang",g_chess:"Shaxmat",g_chessD:"Bot, onlayn, Stockfish tahlili, brilliant yurishlar",
+      g_shashka:"Shashka",g_shashkaD:"Rus (8×8) va xalqaro (10×10) shashka",g_nard:"Nard",g_nardD:"Uzun nard — zarlar, bot va onlayn",
+      g_durak:"Durak",g_durakD:"Podkidnoy va perevodnoy, 36 karta, 2–4 kishi",hallFoot:"Har bir o'yinda: bot (3 daraja), onlayn xona havolasi, smayliklar, 3 til, kun/tun rejimi"},
+  ru:{hallSub:"Играйте с друзьями онлайн или с ботом",g_chess:"Шахматы",g_chessD:"Бот, онлайн, анализ Stockfish, блестящие ходы",
+      g_shashka:"Шашки",g_shashkaD:"Русские (8×8) и международные (10×10)",g_nard:"Нарды",g_nardD:"Длинные нарды — кубики, бот и онлайн",
+      g_durak:"Дурак",g_durakD:"Подкидной и переводной, 36 карт, 2–4 игрока",hallFoot:"В каждой игре: бот (3 уровня), онлайн-комната по ссылке, смайлики, 3 языка, день/ночь"},
+  en:{hallSub:"Play with friends online or against the bot",g_chess:"Chess",g_chessD:"Bot, online, Stockfish analysis, brilliant moves",
+      g_shashka:"Checkers",g_shashkaD:"Russian (8×8) and international (10×10) draughts",g_nard:"Nardy",g_nardD:"Long nardy — dice, bot and online",
+      g_durak:"Durak",g_durakD:"Podkidnoy and perevodnoy, 36 cards, 2–4 players",hallFoot:"Every game has: bot (3 levels), online room link, emoji reactions, 3 languages, day/night"}
+});
+GK.header({isHome:true,title:'home',icon:'🎲'});
+// eski havolalar: /?join=1234 -> kerakli o'yin sahifasi
+(function(){
+  var m=/[?&]join=(\d{4})/.exec(location.search);
+  if(!m || !GK.isServer) return;
+  var pages={chess:'shaxmat.html',shashka:'shashka.html',nard:'nard.html',durak:'durak.html'};
+  var go=function(g){ location.replace((pages[g]||'shaxmat.html')+'?join='+m[1]); };
+  GK.req('/api/g/info?room='+m[1]).then(function(r){ if(r&&r.game) return go(r.game); throw 0; })
+    .catch(function(){ GK.kvGet(m[1]).then(function(c){ go((c.data&&c.data.game)||'chess'); }).catch(function(){}); });
+})();
+</script>
+</body>
+</html>

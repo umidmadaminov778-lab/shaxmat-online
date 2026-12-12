@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#81b64c">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Shashka</title>
+<link rel="stylesheet" href="lib/gk.css">
+<style>
+:root{--bs:min(calc(100vh - 190px),94vw,720px);--lt:#f3e3c3;--dk:#a0683a}
+.playCol{width:var(--bs)}
+.bwrap{position:relative;width:100%;aspect-ratio:1;border-radius:8px;box-shadow:var(--shadow);user-select:none;-webkit-user-select:none;touch-action:none;border:6px solid #5b3a1e;box-sizing:content-box;margin-left:-6px}
+.board{position:absolute;inset:0;display:grid;border-radius:3px;overflow:hidden}
+.sq{position:relative}
+.sq.l{background:var(--lt)}
+.sq.d{background:var(--dk);background-image:linear-gradient(135deg,rgba(255,255,255,.06),rgba(0,0,0,.08))}
+.sq.last::after{content:"";position:absolute;inset:0;background:rgba(255,235,59,.33)}
+.sq.sel::after{content:"";position:absolute;inset:0;background:rgba(255,235,59,.55)}
+.sq .co{position:absolute;font-size:clamp(8px,1.4vmin,12px);font-weight:700;color:rgba(255,255,255,.55);pointer-events:none;left:3px;top:2px}
+.sq .dot{position:absolute;left:50%;top:50%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;background:rgba(129,182,76,.85);box-shadow:0 0 10px rgba(129,182,76,.9);z-index:6;animation:gkPop .18s}
+.sq .dot.cap{background:rgba(255,120,0,.9);box-shadow:0 0 12px rgba(255,140,0,.9)}
+.pcs,.fx{position:absolute;inset:0;pointer-events:none}
+.pc{position:absolute;left:0;top:0;display:grid;place-items:center;z-index:3;transition:none}
+.pc.anim{transition:transform .2s cubic-bezier(.3,.7,.3,1)}
+.disc{width:80%;height:80%;border-radius:50%;position:relative;display:grid;place-items:center}
+.pc.w .disc{background:radial-gradient(circle at 38% 32%,#ffffff,#efe7d6 45%,#cbbfa6 100%);box-shadow:0 4px 0 #9c907a,0 6px 8px rgba(0,0,0,.45),inset 0 0 0 3px rgba(255,255,255,.6)}
+.pc.b .disc{background:radial-gradient(circle at 38% 32%,#5a5a5a,#262626 50%,#0d0d0d 100%);box-shadow:0 4px 0 #000,0 6px 8px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.12)}
+.disc::before{content:"";position:absolute;inset:18%;border-radius:50%;border:2px solid rgba(0,0,0,.14)}
+.pc.b .disc::before{border-color:rgba(255,255,255,.12)}
+.disc .cr{width:56%;height:56%;position:relative;z-index:1}
+.pc.must .disc{animation:must 1s infinite}
+@keyframes must{0%,100%{box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 0 0 rgba(255,140,0,.9)}50%{box-shadow:0 4px 0 rgba(0,0,0,.4),0 0 0 6px rgba(255,140,0,.0),0 0 18px 6px rgba(255,140,0,.75)}}
+.pc.sel .disc{transform:scale(1.08)}
+.pc.ghost{animation:ghost .5s ease-out forwards}
+@keyframes ghost{to{opacity:0;transform:var(--t) scale(1.5)}}
+.pc.dim{opacity:.35}
+.pc.crowned .disc{animation:crownGlow 1.2s ease-out}
+@keyframes crownGlow{0%{filter:brightness(2) drop-shadow(0 0 0 gold)}40%{filter:brightness(1.4) drop-shadow(0 0 16px gold)}100%{filter:none}}
+.mdisc{width:24px;height:24px;border-radius:50%;display:inline-block;vertical-align:middle}
+.mdisc.w{background:radial-gradient(circle at 38% 32%,#fff,#cbbfa6);box-shadow:inset 0 0 0 1px #9c907a}
+.mdisc.b{background:radial-gradient(circle at 38% 32%,#5a5a5a,#0d0d0d)}
+@media (max-width:760px){:root{--bs:min(calc(100vw - 24px),calc(100vh - 230px))}.bwrap{border-width:5px;margin-left:-5px}}
+</style>
+</head>
+<body>
+<main class="gm">
+  <div class="playCol">
+    <div class="pbar" id="barTop"></div>
+    <div class="bwrap" id="bwrap"><div class="board" id="board"></div><div class="pcs" id="pcs"></div><div class="fx" id="fx"></div></div>
+    <div class="pbar" id="barBot"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div class="status" id="status"></div>
+      <div class="mlist" id="mlist"></div>
+      <div class="reacts" id="reacts"></div>
+      <div class="tools">
+        <button class="tbtn" id="bUndo"><span class="i">↶</span><span data-i="undo"></span></button>
+        <button class="tbtn" id="bFlip"><span class="i">⇅</span><span data-i="flip"></span></button>
+        <button class="tbtn" id="bDraw"><span class="i">½</span><span data-i="offerDraw"></span></button>
+        <button class="tbtn" id="bResign"><span class="i">⚑</span><span data-i="resign"></span></button>
+        <button class="tbtn" id="bAgain"><span class="i">⟳</span><span data-i="rematch"></span></button>
+        <button class="tbtn" id="bRules"><span class="i">📖</span><span data-i="rules"></span></button>
+        <button class="tbtn" id="bHints"><span class="i">◎</span><span data-i="hints"></span></button>
+        <button class="tbtn" id="bMenu"><span class="i">☰</span><span data-i="menu"></span></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="lib/shashka-engine.js"></script>
+<script src="lib/gk.js"></script>
+<script>
+'use strict';
+GK.addT({
+ uz:{title:"Shashka",v_ru:"Rus shashkasi",v_ruD:"8×8, 12 tadan dona, ixtiyoriy urish",v_int:"Xalqaro shashka",v_intD:"10×10, 20 tadan dona, eng ko'p urish majburiy",
+   variant:"Turi",yourColor:"Sizning rangingiz",white:"Oqlar",black:"Qoralar",random:"Tasodifiy",hints:"Ko'rsatma",
+   damka:"Damka!",must:"Urish majburiy!",captured:"Olingan: {n}",whiteTurn:"Oqlar yuradi",blackTurn:"Qoralar yuradi",
+   r_nomoves:"Raqibda yurish qolmadi",r_rep:"Pozitsiya 3 marta takrorlandi",r_quiet:"15 yurish davomida faqat damkalar yurdi",
+   rulesTxt_ru:"• Donalar diagonal bo'yicha oldinga yuradi, urish esa oldinga ham, orqaga ham mumkin.<br>• Urish majburiy. Bir nechta variant bo'lsa, xohlaganingizni tanlaysiz, lekin boshlangan urishni oxirigacha davom ettirish shart.<br>• Oxirgi qatorga yetgan dona damka bo'ladi. Urish paytida yetsa, darhol damka sifatida urishni davom ettiradi.<br>• Damka diagonal bo'yicha istalgan masofaga yuradi va uradi.<br>• Yurish qolmagan tomon yutqazadi.",
+   rulesTxt_int:"• 10×10 doska, har tomonda 20 ta dona.<br>• Donalar oldinga yuradi, urish esa oldinga ham, orqaga ham mumkin.<br>• Urish majburiy va eng ko'p dona olinadigan variant tanlanishi shart.<br>• Dona faqat yurish oxirgi qatorda tugasa damka bo'ladi.<br>• Damka istalgan masofaga yuradi va uradi.<br>• Yurish qolmagan tomon yutqazadi."},
+ ru:{title:"Шашки",v_ru:"Русские шашки",v_ruD:"8×8, по 12 шашек, взятие на выбор",v_int:"Международные шашки",v_intD:"10×10, по 20 шашек, правило большинства",
+   variant:"Вид",yourColor:"Ваш цвет",white:"Белые",black:"Чёрные",random:"Случайно",hints:"Подсказки",
+   damka:"Дамка!",must:"Бить обязательно!",captured:"Взято: {n}",whiteTurn:"Ход белых",blackTurn:"Ход чёрных",
+   r_nomoves:"У соперника нет ходов",r_rep:"Троекратное повторение",r_quiet:"15 ходов только дамками",
+   rulesTxt_ru:"• Шашки ходят по диагонали вперёд, бьют вперёд и назад.<br>• Бить обязательно; можно выбрать любой вариант, но начатое взятие нужно довести до конца.<br>• Дошедшая до последнего ряда шашка становится дамкой; если это случилось во время взятия — продолжает бить как дамка.<br>• Дамка ходит и бьёт на любое расстояние.<br>• Проигрывает тот, у кого нет ходов.",
+   rulesTxt_int:"• Доска 10×10, по 20 шашек.<br>• Шашки ходят вперёд, бьют вперёд и назад.<br>• Бить обязательно, причём выбирается вариант с наибольшим числом взятых шашек.<br>• Шашка становится дамкой, только если ход заканчивается на последнем ряду.<br>• Дамка ходит и бьёт на любое расстояние.<br>• Проигрывает тот, у кого нет ходов."},
+ en:{title:"Checkers",v_ru:"Russian draughts",v_ruD:"8×8, 12 men each, free choice of capture",v_int:"International draughts",v_intD:"10×10, 20 men each, majority capture",
+   variant:"Variant",yourColor:"Your color",white:"White",black:"Black",random:"Random",hints:"Hints",
+   damka:"King!",must:"Capture is mandatory!",captured:"Captured: {n}",whiteTurn:"White to move",blackTurn:"Black to move",
+   r_nomoves:"No moves left",r_rep:"Threefold repetition",r_quiet:"15 moves with kings only",
+   rulesTxt_ru:"• Men move diagonally forward and capture forward and backward.<br>• Capturing is mandatory; you may choose any capture, but must finish the whole sequence.<br>• A man reaching the last row becomes a king; during a capture it continues capturing as a king.<br>• Kings move and capture any distance.<br>• A player with no moves loses.",
+   rulesTxt_int:"• 10×10 board, 20 men each.<br>• Men move forward and capture forward and backward.<br>• Capturing is mandatory and you must take the maximum number of pieces.<br>• A man is crowned only if its move ends on the last row.<br>• Kings move and capture any distance.<br>• A player with no moves loses."}
+});
+var D=Draughts, $=GK.$, t=GK.t, esc=GK.esc;
+var cfg={v:GK.load('dr_v','ru'),mode:GK.load('dr_mode','bot'),level:GK.load('dr_level','medium'),color:GK.load('dr_color','w'),hints:GK.load('dr_hints',true)};
+var G=null, worker=null, job=0, botBusy=false;
+var CROWN='<svg class="cr" viewBox="0 0 24 24"><path d="M3 18h18l-1.5-9-4.5 4-3-7-3 7-4.5-4z" fill="#f5c542" stroke="#8a6200" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+var boardEl=$('board'), pcsEl=$('pcs'), fxEl=$('fx'), wrap=$('bwrap');
+
+function newGame(o){
+  var s=D.create(o.v);
+  G={v:o.v,mode:o.mode,level:o.level||'medium',myColor:o.myColor||'w',s:s,states:[s],moves:[],keys:{},result:null,flipped:false,sel:null,online:o.online||null,names:o.names||null,gen:o.gen||0};
+  G.keys[D.key(s)]=1; G.flipped=(G.mode!=='local'&&G.myColor==='b'); botBusy=false; job++;
+  boardEl.style.gridTemplateColumns='repeat('+s.N+',1fr)'; boardEl.style.gridTemplateRows='repeat('+s.N+',1fr)';
+  fxEl.innerHTML=''; renderAll(); maybeBot();
+}
+function legal(){ if(!G._lg || G._lgS!==G.s){ G._lg=D.legal(G.s); G._lgS=G.s; } return G._lg; }
+function canAct(){
+  if(!G||G.result||botBusy) return false;
+  var c=G.s.turn;
+  if(G.mode==='local') return true;
+  if(G.mode==='online') return !!(G.online&&G.online.started)&&c===G.myColor;
+  return c===G.myColor;
+}
+function disp(sq){ var N=G.s.N; return G.flipped? N*N-1-sq : sq; }
+function posT(sq){ var N=G.s.N, d=disp(sq); return 'translate('+((d%N)*100)+'%,'+(((d/N)|0)*100)+'%)'; }
+
+function renderBoard(){
+  var s=G.s, N=s.N, lm=G.moves.length?G.moves[G.moves.length-1].m:null, h='', tg=targets();
+  var lastSq={}; if(lm){ lastSq[lm.from]=1; lm.path.forEach(function(q){ lastSq[q]=1; }); }
+  for(var d=0; d<N*N; d++){
+    var sq=G.flipped? N*N-1-d : d, r=(d/N)|0, c=d%N, dark=((((sq/N)|0)+(sq%N))&1);
+    var cls='sq '+(dark?'d':'l')+(lastSq[sq]?' last':'')+(G.sel&&G.sel.from===sq?' sel':'');
+    var inner='';
+    if(dark && s.v==='int') inner+='<span class="co">'+D.sqName(s,sq)+'</span>';
+    else if(dark && s.v==='ru' && (c===0||r===N-1)) inner+='<span class="co">'+D.sqName(s,sq)+'</span>';
+    if(tg[sq]!==undefined && cfg.hints) inner+='<div class="dot'+(tg[sq]?' cap':'')+'"></div>';
+    h+='<div class="'+cls+'" data-sq="'+sq+'">'+inner+'</div>';
+  }
+  boardEl.innerHTML=h;
+}
+function targets(){ // keyingi bosish mumkin bo'lgan kataklar
+  var o={}; if(!G.sel) return o; var k=G.sel.prefix.length;
+  G.sel.cands.forEach(function(m){ if(m.path.length>k) o[m.path[k]]=m.caps.length>0; });
+  return o;
+}
+function renderPieces(anim){
+  var s=anim?anim.s:G.s, N=s.N, mustFrom={}, lg=anim?[]:legal();
+  if(!anim && lg.length && lg[0].caps.length && canAct()) lg.forEach(function(m){ mustFrom[m.from]=1; });
+  pcsEl.innerHTML='';
+  for(var i=0;i<N*N;i++){
+    var p=s.b[i]; if(!p) continue;
+    var el=document.createElement('div'); el.className='pc '+D.col(p)+(mustFrom[i]?' must':'')+(G.sel&&G.sel.from===i&&!anim?' sel':'');
+    el.style.width=el.style.height=(100/N)+'%'; el.style.transform=posT(i); el.dataset.sq=i;
+    el.innerHTML='<div class="disc">'+(D.isKing(p)?CROWN:'')+'</div>';
+    pcsEl.appendChild(el);
+  }
+}
+function pieceAt(sq){ return pcsEl.querySelector('.pc[data-sq="'+sq+'"]'); }
+function renderAll(){ renderBoard(); renderPieces(); renderBars(); renderMoves(); updateStatus(); updateTools(); }
+
+function pname(c){
+  if(G.mode==='bot') return c===G.myColor?t('you'):t('bot')+' · '+t(G.level);
+  if(G.mode==='online'&&G.names){ var n=G.names[c]; return (n||'…')+(c===G.myColor?' ('+t('you')+')':''); }
+  return t(c==='w'?'white':'black');
+}
+function renderBars(){
+  var bottom=G.flipped?'b':'w', top=bottom==='w'?'b':'w';
+  $('barTop').innerHTML=bar(top); $('barBot').innerHTML=bar(bottom);
+}
+function bar(c){
+  var cnt=D.count(G.s), init=G.s.v==='int'?20:12, opp=c==='w'?'b':'w';
+  var lost=init-(cnt[opp]+cnt[opp.toUpperCase()]), mine=cnt[c]+cnt[c.toUpperCase()], kings=cnt[c.toUpperCase()];
+  var on=!G.result&&G.s.turn===c&&!(G.mode==='online'&&!(G.online&&G.online.started));
+  return '<div class="avatar"><span class="mdisc '+c+'"></span></div><div class="pinfo"><div class="pname">'+esc(pname(c))+'</div><div class="psub">'+mine+' ●'+(kings?' · '+kings+' 👑':'')+' · '+t('captured',{n:lost})+'</div></div><span class="turnTag'+(on?' on':'')+'">'+(on?'●':'○')+'</span>';
+}
+function renderMoves(){
+  var h='', mv=G.moves;
+  for(var i=0;i<mv.length;i+=2) h+='<div class="mrow"><span class="n">'+(i/2+1)+'.</span><span class="mv'+(i===mv.length-1?' cur':'')+'">'+mv[i].txt+'</span><span class="mv'+(i+1===mv.length-1?' cur':'')+'">'+(mv[i+1]?mv[i+1].txt:'')+'</span></div>';
+  var el=$('mlist'); el.innerHTML=h; el.scrollTop=el.scrollHeight;
+}
+function reasonTxt(r){ return r.reason==='resign'?t('resigned',{n:pname(r.loser)}):r.reason==='agree'?t('byAgree'):t('r_'+r.reason); }
+function updateStatus(){
+  var s=G.s, h;
+  if(G.result) h='🏁 '+(G.result.winner?t('wins',{n:pname(G.result.winner)}):t('draw'))+' — '+reasonTxt(G.result);
+  else if(G.mode==='online'&&!(G.online&&G.online.started)) h=t('waiting');
+  else {
+    var mine=(G.mode==='local')||s.turn===G.myColor;
+    h='<span class="mdisc '+s.turn+'"></span> '+(G.mode==='local'?t(s.turn==='w'?'whiteTurn':'blackTurn'):mine?t('yourTurn'):G.mode==='bot'?t('botThinking'):t('oppTurn'));
+    if(!mine) h+=' <span class="thinking"><i></i><i></i><i></i></span>';
+    var lg=legal(); if(mine&&lg.length&&lg[0].caps.length) h+=' <span style="color:#e07b00">'+t('must')+'</span>';
+  }
+  $('status').innerHTML=h;
+}
+function updateTools(){
+  var over=!!G.result, on=G.mode==='online', st=!on||(G.online&&G.online.started);
+  $('bUndo').disabled=on||botBusy||!G.moves.length;
+  $('bDraw').disabled=over||G.mode==='local'||!st;
+  $('bResign').disabled=over||!st;
+  $('bAgain').disabled=!over&&!G.moves.length;
+  $('bHints').classList.toggle('on',cfg.hints);
+}
+
+// ---------- bosish
+wrap.addEventListener('pointerdown',function(e){
+  if(!G) return; var r=wrap.getBoundingClientRect(), N=G.s.N;
+  var c=Math.floor((e.clientX-r.left)/r.width*N), rr=Math.floor((e.clientY-r.top)/r.height*N);
+  if(c<0||c>=N||rr<0||rr>=N) return;
+  onClick(G.flipped? N*N-1-(rr*N+c) : rr*N+c);
+});
+function onClick(sq){
+  if(!canAct()) return;
+  var tg=targets();
+  if(G.sel && tg[sq]!==undefined){ stepTo(sq); return; }
+  if(G.sel && G.sel.prefix.length) return; // urish davom etmoqda
+  var p=G.s.b[sq], ms=legal().filter(function(m){ return m.from===sq; });
+  if(p && D.col(p)===G.s.turn && ms.length){ G.sel={from:sq,cands:ms,prefix:[]}; renderBoard(); renderPieces(); GK.tone(600,0.04,'sine',0.05); return; }
+  if(G.sel){ G.sel=null; renderBoard(); renderPieces(); }
+}
+function stepTo(sq){
+  var S=G.sel, k=S.prefix.length; S.prefix.push(sq);
+  S.cands=S.cands.filter(function(m){ return m.path[k]===sq; });
+  var el=pieceAt(S.from); if(el){ el.classList.add('anim'); el.style.transform=posT(sq); el.classList.remove('sel'); }
+  var m0=S.cands[0];
+  if(m0.caps[k]!==undefined){ var ce=pieceAt(m0.caps[k]); if(ce) ce.classList.add('dim'); GK.SND.capture(); boom(m0.caps[k]); } else GK.SND.move();
+  var done=S.cands.filter(function(m){ return m.path.length===S.prefix.length; });
+  if(done.length){ var m=done[0]; G.sel=null; setTimeout(function(){ commit(m,{local:true,visual:true}); },210); return; }
+  renderBoard();
+}
+function center(sq){ var N=G.s.N, d=disp(sq), w=wrap.clientWidth/N; return {x:(d%N+.5)*w,y:(((d/N)|0)+.5)*w}; }
+function boom(sq){ var c=center(sq); GK.particles(fxEl,c.x,c.y,['#ffd27a','#ff8a00','#fff'],12,wrap.clientWidth/12); }
+
+function commit(m,o){
+  o=o||{};
+  var s0=G.s, txt=D.notation(s0,m), s1=D.apply(s0,m);
+  var finish=function(){
+    G.s=s1; G.states.push(s1); G.moves.push({m:m,txt:txt}); var k=D.key(s1); G.keys[k]=(G.keys[k]||0)+1; G.sel=null;
+    checkEnd(); renderAll();
+    var fin=m.path[m.path.length-1];
+    if(m.promote){ var pe=pieceAt(fin); if(pe) pe.classList.add('crowned'); GK.banner(fxEl,t('damka'),'gold'); GK.SND.good(); var c=center(fin); GK.particles(fxEl,c.x,c.y,['#f7b733','#fff3b0','#fff'],26,wrap.clientWidth/8); }
+    else if(m.caps.length>=2) GK.banner(fxEl,'×'+m.caps.length+'!','red');
+    GK.vib(m.caps.length?25:12);
+    if(G.mode==='online'&&o.local) sendMove(m,txt);
+    if(G.result) setTimeout(showEnd,600);
+    else maybeBot();
+  };
+  if(o.visual) return finish();
+  animate(s0,m,finish);
+}
+function animate(s0,m,done){
+  G.animating=true; var d0=done; done=function(){ G.animating=false; d0(); };
+  G.sel=null; renderBoard(); renderPieces({s:s0});
+  var el=pieceAt(m.from), step=0;
+  (function next(){
+    if(step>=m.path.length){ setTimeout(done,60); return; }
+    if(el){ el.classList.add('anim'); el.style.transform=posT(m.path[step]); }
+    if(m.caps[step]!==undefined){ (function(ci){ var ce=pieceAt(ci); setTimeout(function(){ if(ce){ ce.classList.add('dim'); } boom(ci); GK.SND.capture(); },150); })(m.caps[step]); }
+    else setTimeout(GK.SND.move,150);
+    step++; setTimeout(next,230);
+  })();
+}
+function checkEnd(){
+  var s=G.s; G._lg=null;
+  if(!legal().length) G.result={winner:s.turn==='w'?'b':'w',reason:'nomoves'};
+  else if(G.keys[D.key(s)]>=3) G.result={winner:null,reason:'rep'};
+  else if(s.quiet>=30) G.result={winner:null,reason:'quiet'};
+}
+function setResult(r){ if(G.result) return; G.result=r; renderAll(); setTimeout(showEnd,300); }
+function showEnd(){
+  var r=G.result, me=G.mode==='local'?null:G.myColor;
+  GK.endModal({icon:r.winner?'🏆':'🤝',title:r.winner?(me?(r.winner===me?t('youWin'):t('youLose')):t('wins',{n:pname(r.winner)})):t('draw'),sub:reasonTxt(r),
+    win:r.winner?(me===null||r.winner===me):null,onRematch:rematch,onNew:showMenu});
+}
+
+// ---------- bot
+function getWorker(){ if(worker!==null) return worker; try{ worker=new Worker('lib/shashka-engine.js'); }catch(e){ worker=false; } return worker; }
+function maybeBot(){
+  if(!G||G.mode!=='bot'||G.result||G.s.turn===G.myColor) return;
+  botBusy=true; updateTools(); updateStatus();
+  var s=G.s, id=++job, st=Date.now(), w=getWorker();
+  var go=function(m){ setTimeout(function(){ if(id!==job||G.s!==s) return; botBusy=false; if(m) commit(m,{}); else updateTools(); },Math.max(0,550-(Date.now()-st))); };
+  if(w){ w.onmessage=function(e){ if(e.data.id===id) go(e.data.m); }; w.onerror=function(){ worker=false; go(D.bestMove(s,G.level)); }; w.postMessage({id:id,s:s,level:G.level}); }
+  else setTimeout(function(){ go(D.bestMove(s,G.level)); },30);
+}
+
+// ---------- onlayn
+function initState(d){ var hc=d.settings.hostColor, c0=(d.gen%2===0)?hc:(hc==='w'?'b':'w'); var s=D.create(d.settings.v); var k={}; k[D.key(s)]=1; return {s:s,moves:[],keys:k,colors:[c0,c0==='w'?'b':'w']}; }
+function namesOf(d){ var n={w:'',b:''}; if(d.state) d.players.forEach(function(p){ n[d.state.colors[p.seat]]=p.name; }); return n; }
+function startOnline(info){
+  var d=info.data, seat=info.seat;
+  var myC = d.state ? d.state.colors[seat] : (seat===0?d.settings.hostColor:(d.settings.hostColor==='w'?'b':'w'));
+  newGame({v:d.settings.v,mode:'online',myColor:myC,online:{started:!!d.state,seq:0},names:namesOf(d),gen:d.gen});
+  GK.start({onData:onData,onReact:function(e,seat2){ GK.showReact(e,anchorFor(G.online.colors?G.online.colors[seat2]:null),false); }});
+}
+function anchorFor(c){ if(!c) return $('barTop').querySelector('.avatar'); var bottom=G.flipped?'b':'w'; return (c===bottom?$('barBot'):$('barTop')).querySelector('.avatar'); }
+function onData(d,seat){
+  if(!d.state){ return; }
+  var myC=d.state.colors[seat];
+  if(d.gen!==G.gen){ newGame({v:d.settings.v,mode:'online',myColor:myC,online:{started:true},names:namesOf(d),gen:d.gen}); GK.closeModal(); GK.toast(t('rematch')+'!'); }
+  var o=G.online, wasStarted=o.started; o.started=true; o.colors=d.state.colors; G.myColor=myC; G.names=namesOf(d);
+  if(!wasStarted){ G.flipped=myC==='b'; renderAll(); }
+  if(d.state.moves.length>G.moves.length && !o.busy && !G.animating){
+    var mv=d.state.moves[G.moves.length], m=legal().filter(function(x){ return x.from===mv.m.from && x.path.join()===mv.m.path.join(); })[0] || mv.m;
+    commit(m,{});
+  }
+  if(d.drawOffer!==null && d.drawOffer!==undefined && d.drawOffer!==seat && !G.result && !o.drawAsked){
+    o.drawAsked=true;
+    GK.openModal('<h2>'+t('drawOffered')+'</h2><div class="endIcon">½</div><div class="row"><button class="bigbtn gray" id="dNo">'+t('decline')+'</button><button class="bigbtn" id="dYes">'+t('accept')+'</button></div>',false);
+    $('dNo').onclick=function(){ GK.closeModal(); GK.action('draw_decline'); }; $('dYes').onclick=function(){ GK.closeModal(); GK.action('draw_accept'); };
+  }
+  if(d.drawOffer===null||d.drawOffer===undefined) o.drawAsked=false;
+  if(d.drawDeclined===seat && !o.declSeen){ o.declSeen=true; GK.toast(t('drawDeclined')); }
+  if(d.result && d.rematch && !d.rematch[seat] && Object.keys(d.rematch).length && !o.rmAsked){
+    o.rmAsked=true;
+    GK.openModal('<h2>'+t('rematchAsk')+'</h2><div class="row"><button class="bigbtn gray" id="rNo">'+t('decline')+'</button><button class="bigbtn" id="rYes">'+t('accept')+'</button></div>',true);
+    $('rNo').onclick=GK.closeModal; $('rYes').onclick=function(){ GK.closeModal(); GK.action('rematch',initState); };
+  }
+  if(d.result && !G.result && d.state.moves.length===G.moves.length){
+    var r=d.result; setResult({winner:r.winnerColor!==undefined?r.winnerColor:(r.winner!==null&&r.winner!==undefined?d.state.colors[r.winner]:null),reason:r.reason,loser:r.loser!==undefined&&r.loser!==null?(typeof r.loser==='number'?d.state.colors[r.loser]:r.loser):undefined});
+  }
+  updateStatus(); updateTools(); renderBars();
+}
+function sendMove(m,txt){
+  if(GK.isG()){ G.online.busy=true; GK.gAct({t:'move',m:{from:m.from,path:m.path}}).then(function(r){ G.online.busy=false; if(!r.ok) GK.toast(t('connLost')); }); return; }
+  var ply=G.moves.length-1, res=G.result, gen=G.gen, s1=G.s, keys=G.keys;
+  G.online.busy=true;
+  GK.update(function(d){
+    if(!d.state||d.gen!==gen||d.state.moves.length!==ply||d.result) return false;
+    d.state.s=s1; d.state.moves.push({m:{from:m.from,path:m.path,caps:m.caps,promote:m.promote},txt:txt}); d.state.keys=keys; d.seq++;
+    d.drawOffer=null; d.drawDeclined=null;
+    if(res) d.result={winnerColor:res.winner,reason:res.reason};
+    return d;
+  }).then(function(r){ G.online.busy=false; if(!r.ok) GK.toast(t('connLost')); });
+}
+
+// ---------- menyu
+function showMenu(){
+  var m=cfg.mode;
+  var h='<h2>⛀ '+t('title')+'</h2><div class="opt"><label class="t">'+t('variant')+'</label><div class="modes">'+
+    vbtn('ru','8×8',t('v_ru'),t('v_ruD'))+vbtn('int','10×10',t('v_int'),t('v_intD'))+'</div></div>'+
+    '<div class="opt"><label class="t">'+t('modeTitle')+'</label><div class="seg" id="sMode">'+
+    [['bot','🤖 '+t('modeBot')],['local','👥 '+t('modeLocal').split('—')[0]],['online','🌐 '+t('modeOnline').split('—')[0]]].map(function(x){ return '<button data-v="'+x[0]+'"'+(m===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</div></div>';
+  if(m==='bot') h+='<div class="opt"><label class="t">'+t('level')+'</label><div class="seg" id="sLvl">'+['easy','medium','hard'].map(function(l,i){ return '<button data-v="'+l+'"'+(cfg.level===l?' class="on"':'')+'><span class="st">'+'★★★'.slice(0,i+1)+'</span>'+t(l)+'</button>'; }).join('')+'</div></div>';
+  if(m!=='local') h+='<div class="opt"><label class="t">'+t('yourColor')+'</label><div class="seg" id="sCol">'+[['w',t('white')],['b',t('black')],['r',t('random')]].map(function(x){ return '<button data-v="'+x[0]+'"'+(cfg.color===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</div></div>';
+  if(m==='online') h+=GK.onlinePanelHTML();
+  else h+='<div class="row stick"><button class="bigbtn" id="bStart">'+t('start')+'</button></div>';
+  GK.openModal(h,!!G);
+  document.querySelectorAll('.mode[data-vv]').forEach(function(b){ b.onclick=function(){ cfg.v=b.dataset.vv; GK.save('dr_v',cfg.v); showMenu(); }; });
+  seg('sMode',function(v){ cfg.mode=v; GK.save('dr_mode',v); showMenu(); });
+  seg('sLvl',function(v){ cfg.level=v; GK.save('dr_level',v); });
+  seg('sCol',function(v){ cfg.color=v; GK.save('dr_color',v); });
+  if($('bStart')) $('bStart').onclick=function(){ GK.clearRoom(); GK.closeModal(); var c=cfg.color==='r'?(Math.random()<.5?'w':'b'):cfg.color; newGame({v:cfg.v,mode:m,level:cfg.level,myColor:m==='local'?'w':c}); };
+  if(m==='online') GK.bindOnline({game:'shashka',maxP:2,settings:function(){ return {v:cfg.v,hostColor:cfg.color==='r'?(Math.random()<.5?'w':'b'):cfg.color}; },init:initState,onStart:startOnline,onCancel:showMenu});
+}
+function vbtn(v,ic,title,desc){ return '<button class="mode'+(cfg.v===v?' on':'')+'" data-vv="'+v+'"><span class="mi" style="font-size:16px;font-weight:900">'+ic+'</span><span><b>'+title+'</b><small>'+desc+'</small></span></button>'; }
+function seg(id,cb){ var el=$(id); if(!el) return; el.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ el.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); cb(b.dataset.v); }; }); }
+function rematch(){
+  if(G.mode==='online'){ GK.action('rematch',initState); GK.toast(t('rematchWait')); return; }
+  newGame({v:G.v,mode:G.mode,level:G.level,myColor:G.mode==='bot'?(G.myColor==='w'?'b':'w'):'w'});
+}
+
+// ---------- tugmalar
+$('bMenu').onclick=showMenu;
+$('bFlip').onclick=function(){ G.flipped=!G.flipped; renderAll(); };
+$('bHints').onclick=function(){ cfg.hints=!cfg.hints; GK.save('dr_hints',cfg.hints); renderAll(); };
+$('bRules').onclick=function(){ GK.openModal('<h2>📖 '+t(G.v==='int'?'v_int':'v_ru')+'</h2><div style="line-height:1.7">'+t('rulesTxt_'+G.v)+'</div><div class="row"><button class="bigbtn" onclick="GK.closeModal()">OK</button></div>',true); };
+$('bUndo').onclick=function(){
+  if(!G.moves.length||G.mode==='online') return;
+  var n=G.mode==='bot'?(G.s.turn===G.myColor?2:1):1; n=Math.min(n,G.moves.length);
+  for(var i=0;i<n;i++){ G.keys[D.key(G.s)]--; G.states.pop(); G.moves.pop(); G.s=G.states[G.states.length-1]; }
+  G.result=null; G.sel=null; botBusy=false; job++; G._lg=null; renderAll(); GK.SND.move(); maybeBot();
+};
+$('bResign').onclick=function(){ GK.confirmBox(t('confirmResign'),function(y){ if(!y) return; var loser=G.mode==='local'?G.s.turn:G.myColor; if(G.mode==='online') GK.action('resign'); setResult({winner:loser==='w'?'b':'w',reason:'resign',loser:loser}); }); };
+$('bDraw').onclick=function(){
+  if(G.mode==='online'){ GK.action('draw_offer'); GK.toast(t('drawSent')); return; }
+  var ev=D.evaluate(G.s), botSide=G.s.turn===G.myColor?-ev:ev;
+  if(botSide<-120||G.moves.length>80) setResult({winner:null,reason:'agree'}); else GK.toast(t('drawDeclined'));
+};
+$('bAgain').onclick=function(){ if(!G.result&&G.moves.length) GK.confirmBox(t('confirmNew'),function(y){ if(y) rematch(); }); else rematch(); };
+GK.buildReacts($('reacts'),function(e){
+  var me=G.mode==='local'?G.s.turn:G.myColor; GK.showReact(e,anchorFor(me),false);
+  if(G.mode==='online') GK.sendReact(e);
+  if(G.mode==='bot'&&Math.random()<.7) setTimeout(function(){ GK.showReact(GK.botAnswer(e),anchorFor(G.myColor==='w'?'b':'w'),true); },1000);
+});
+GK.header({title:'title',icon:'⛀'});
+GK.onLang(function(){ if(G) renderAll(); });
+newGame({v:cfg.v,mode:'local'});
+showMenu();
+</script>
+</body>
+</html>

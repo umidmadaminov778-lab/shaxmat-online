@@ -1,7 +1,7 @@
 {
-  "name": "shaxmat-online",
-  "version": "1.0.0",
-  "description": "Shaxmat - onlayn o'yin serveri",
+  "name": "oyin-zali",
+  "version": "2.0.0",
+  "description": "O'yin zali: shaxmat, shashka, nard, durak",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },

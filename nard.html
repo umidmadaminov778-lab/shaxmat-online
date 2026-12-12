@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#81b64c">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Nard</title>
+<link rel="stylesheet" href="lib/gk.css">
+<style>
+:root{--bw:min(calc((100vh - 190px)*1.389),calc(100vw - 420px),860px)}
+.playCol{width:var(--bw)}
+.bwrap{position:relative;width:100%;aspect-ratio:1000/720;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 10px 20px rgba(0,0,0,.25))}
+.fx{position:absolute;inset:0;pointer-events:none}
+.pt{cursor:pointer}
+.chk{transition:transform .32s cubic-bezier(.3,.7,.3,1)}
+.tg{fill:rgba(129,182,76,.55);animation:tgp 1s infinite}
+@keyframes tgp{50%{fill:rgba(129,182,76,.25)}}
+.selring{fill:none;stroke:#ffeb3b;stroke-width:6;filter:drop-shadow(0 0 6px #ffeb3b)}
+.rollBtn{position:absolute;left:69%;top:50%;transform:translate(-50%,-50%);z-index:10;font-size:clamp(15px,2.4vw,20px);padding:12px 22px;width:auto;box-shadow:0 4px 0 var(--accent2),0 10px 30px rgba(0,0,0,.35);animation:gkPulse 1.4s infinite}
+.cnum{font-weight:900;font-size:26px;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.die{transition:transform .5s}
+.die.roll{animation:dieRoll .6s ease-out}
+@keyframes dieRoll{0%{transform:rotate(-200deg) scale(.4)}70%{transform:rotate(15deg) scale(1.1)}100%{transform:none}}
+.mdisc{width:24px;height:24px;border-radius:50%;display:inline-block;vertical-align:middle}
+.mdisc.p0{background:radial-gradient(circle at 38% 32%,#fff,#cbbfa6);box-shadow:inset 0 0 0 1px #9c907a}
+.mdisc.p1{background:radial-gradient(circle at 38% 32%,#666,#111)}
+.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:760px){:root{--bw:calc(100vw - 12px)}}
+</style>
+</head>
+<body>
+<main class="gm">
+  <div class="playCol">
+    <div class="pbar" id="barTop"></div>
+    <div class="bwrap" id="bwrap"><svg id="svg" viewBox="0 0 1000 720"></svg><div class="fx" id="fx"></div></div>
+    <div class="pbar" id="barBot"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div class="status" id="status"></div>
+      <div class="mlist" id="mlist"></div>
+      <div class="reacts" id="reacts"></div>
+      <div class="tools">
+        <button class="tbtn" id="bResign"><span class="i">⚑</span><span data-i="resign"></span></button>
+        <button class="tbtn" id="bAgain"><span class="i">⟳</span><span data-i="rematch"></span></button>
+        <button class="tbtn" id="bRules"><span class="i">📖</span><span data-i="rules"></span></button>
+        <button class="tbtn" id="bMenu"><span class="i">☰</span><span data-i="menu"></span></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="lib/nard-engine.js"></script>
+<script src="lib/gk.js"></script>
+<script>
+'use strict';
+GK.addT({
+ uz:{title:"Nard",sub:"Uzun nard",white:"Oqlar",black:"Qoralar",yourColor:"Sizning rangingiz",random:"Tasodifiy",roll:"Zar tashlash",noMoves:"Yurish yo'q — navbat o'tdi",
+   starts:"{n} boshlaydi",off:"Chiqarildi: {n}/15",pipTxt:"Yo'l: {n}",mars:"Mars! (2 ochko)",oyna:"Oyna (1 ochko)",r_off:"Barcha donalar chiqarildi",
+   rollFirst:"Kim boshlashini aniqlash…",rulesTxt:"• Har bir o'yinchida 15 ta dona bor, hammasi «bosh»da turadi. Ikkala o'yinchi soat strelkasiga teskari yo'nalishda yuradi.<br>• Ikki zar tashlanadi va donalar zarlardagi son bo'yicha yuradi. Juft tushsa, har bir zar 2 marta ishlatiladi (jami 4 yurish).<br>• Boshdan bir yurishda faqat bitta dona olish mumkin. Istisno — birinchi yurishda 6‑6, 4‑4 yoki 3‑3 tushsa, 2 ta olinadi.<br>• Raqib donasi turgan katakka yurib bo'lmaydi. Raqibni urish yo'q.<br>• Agar raqibning birorta donasi to'siqdan o'tib ketmagan bo'lsa, 6 ta ketma-ket katakdan to'siq qurish mumkin emas.<br>• Iloji bo'lsa, ikkala zar ham ishlatilishi shart. Faqat bittasini ishlatish mumkin bo'lsa, kattasi ishlatiladi.<br>• Barcha donalar uyga (oxirgi chorakka) kelgach, ular chiqariladi. Hammasini birinchi bo'lib chiqargan yutadi. Raqib birorta ham dona chiqarmagan bo'lsa — «Mars», ya'ni 2 ochko."},
+ ru:{title:"Нарды",sub:"Длинные нарды",white:"Белые",black:"Чёрные",yourColor:"Ваш цвет",random:"Случайно",roll:"Бросить кубики",noMoves:"Нет ходов — ход переходит",
+   starts:"Начинает {n}",off:"Выброшено: {n}/15",pipTxt:"Путь: {n}",mars:"Марс! (2 очка)",oyna:"Ойн (1 очко)",r_off:"Все шашки выброшены",
+   rollFirst:"Определяем, кто начинает…",rulesTxt:"• У каждого 15 шашек, все стоят на «голове». Оба игрока ходят против часовой стрелки.<br>• Бросаются два кубика, шашки ходят на выпавшее число. При дубле каждый кубик играется дважды (4 хода).<br>• С головы за ход можно снять только одну шашку; исключение — первый ход с дублем 6‑6, 4‑4 или 3‑3 (две шашки).<br>• Нельзя ставить шашку на пункт, занятый соперником. Бить нельзя.<br>• Нельзя строить блок из 6 шашек подряд, если впереди него нет ни одной шашки соперника.<br>• Нужно использовать оба кубика, если возможно; если можно только один — используется больший.<br>• Когда все шашки в доме, их выбрасывают. Кто первым выбросит все — победил. Если у соперника не выброшено ни одной — «марс», 2 очка."},
+ en:{title:"Nardy",sub:"Long nardy",white:"White",black:"Black",yourColor:"Your color",random:"Random",roll:"Roll dice",noMoves:"No moves — turn passes",
+   starts:"{n} starts",off:"Borne off: {n}/15",pipTxt:"Pips: {n}",mars:"Mars! (2 points)",oyna:"Single game (1 point)",r_off:"All checkers borne off",
+   rollFirst:"Deciding who starts…",rulesTxt:"• Each player has 15 checkers, all starting on the «head». Both move counter-clockwise.<br>• Roll two dice and move by the numbers rolled. Doubles are played twice (4 moves).<br>• Only one checker may leave the head per turn; exception: a first roll of 6‑6, 4‑4 or 3‑3 allows two.<br>• You can't land on a point occupied by the opponent. There is no hitting.<br>• You may not build a block of 6 consecutive points unless an opponent checker is already ahead of it.<br>• Use both dice if possible; if only one can be used, use the larger.<br>• When all checkers are home, bear them off. First to bear off all wins. If the opponent bore off none — «mars», 2 points."}
+});
+var N=Nard, $=GK.$, t=GK.t, esc=GK.esc;
+var cfg={mode:GK.load('nd_mode','bot'),level:GK.load('nd_level','medium'),color:GK.load('nd_color',0)};
+var G=null, worker=null, job=0, svg=$('svg'), fxEl=$('fx'), busy=false;
+var NS='http://www.w3.org/2000/svg';
+
+// --- geometriya
+function colX(col){ return col<6 ? 20+col*70 : 480+(col-6)*70; }
+function ptGeom(di){ var top=di>=12, col=top?di-12:11-di; return {x:colX(col),top:top}; }
+function viewDi(abs){ var v=G.view; return (abs-N.OFF[v]+24)%24; }
+function absOfDi(di){ return (di+N.OFF[G.view])%24; }
+
+function newGame(o){
+  G={mode:o.mode,level:o.level||'medium',me:o.me||0,s:N.create(),log:[],names:o.names||null,result:null,online:o.online||null,gen:o.gen||0,sel:null,view:o.mode==='local'?0:(o.me||0),start:o.start||null,steps:[]};
+  busy=false; job++; fxEl.innerHTML='';
+  var st=G.start || startRoll(); G.start=st; G.s.turn=st.first;
+  renderAll();
+  if(!o.online || o.online.started){ showStart(); }
+}
+function startRoll(){ var a,b; do{ a=1+((Math.random()*6)|0); b=1+((Math.random()*6)|0); }while(a===b); return {a:a,b:b,first:a>b?0:1}; }
+function showStart(){
+  var st=G.start; busy=true;
+  drawDice([st.a,st.b],true,[0,1]); GK.SND.dice();
+  setTimeout(function(){ GK.banner(fxEl,t('starts',{n:pname(st.first)}),'green'); busy=false; afterChange(); },1100);
+}
+function pname(p){
+  if(G.mode==='bot') return p===G.me?t('you'):t('bot')+' · '+t(G.level);
+  if(G.mode==='online'&&G.names){ var n=G.names[p]; return (n||'…')+(p===G.me?' ('+t('you')+')':''); }
+  return t(p===0?'white':'black');
+}
+function myTurn(){
+  if(!G||G.result||busy||(G.online&&G.online.pending)) return false;
+  if(G.mode==='local') return true;
+  if(G.mode==='online') return !!(G.online&&G.online.started)&&G.s.turn===G.me;
+  return G.s.turn===G.me;
+}
+
+// --- chizish
+function el(tag,attrs,parent){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function renderAll(){ renderBoard(); renderBars(); renderLog(); updateStatus(); updateTools(); }
+function renderBoard(){
+  var s=G.s; svg.innerHTML='';
+  var defs=el('defs',{},svg);
+  defs.innerHTML='<radialGradient id="cw" cx=".38" cy=".32"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#efe7d6"/><stop offset="1" stop-color="#bfb39b"/></radialGradient>'+
+    '<radialGradient id="cb" cx=".38" cy=".32"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".5" stop-color="#2a2a2a"/><stop offset="1" stop-color="#0b0b0b"/></radialGradient>'+
+    '<linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7a4b25"/><stop offset="1" stop-color="#4a2a12"/></linearGradient>'+
+    '<linearGradient id="felt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6c79a"/><stop offset="1" stop-color="#d8b483"/></linearGradient>';
+  el('rect',{x:0,y:0,width:1000,height:720,rx:22,fill:'url(#wood)'},svg);
+  el('rect',{x:20,y:20,width:420,height:680,rx:6,fill:'url(#felt)'},svg);
+  el('rect',{x:480,y:20,width:420,height:680,rx:6,fill:'url(#felt)'},svg);
+  el('rect',{x:912,y:20,width:68,height:680,rx:8,fill:'rgba(0,0,0,.25)'},svg);
+  var tg={}, offTg=false;
+  if(G.sel!==null && G.sel!==undefined){ legal().forEach(function(st){ if(st.f===G.sel){ if(st.t>=24) offTg=true; else tg[viewDi(N.abs(s.turn,st.t))]=1; } }); }
+  var srcs={}; if(myTurn()) legal().forEach(function(st){ srcs[viewDi(N.abs(s.turn,st.f))]=1; });
+  for(var di=0; di<24; di++){
+    var g=ptGeom(di), x=g.x, col=(di%2===0)?'#8b3a2a':'#f4e2c2';
+    var pts= g.top ? [x+3,22, x+67,22, x+35,312] : [x+3,698, x+67,698, x+35,408];
+    var grp=el('g',{class:'pt','data-di':di},svg);
+    el('rect',{x:x,y:g.top?20:360,width:70,height:340,fill:'transparent'},grp);
+    el('polygon',{points:pts.join(','),fill:col,stroke:'rgba(0,0,0,.18)','stroke-width':1},grp);
+    if(tg[di]) el('polygon',{points:pts.join(','),class:'tg'},grp);
+    var a=absOfDi(di), n0=s.c[0][a], n1=s.c[1][a], n=n0||n1, owner=n0?0:1;
+    if(n){
+      var step=n<=5?62:(270-62)/(n-1), vis=n;
+      for(var k=0;k<vis;k++){
+        var cy= g.top ? 20+31+k*step : 700-31-k*step;
+        var isTop=k===vis-1;
+        el('circle',{cx:x+35,cy:cy,r:30,fill:owner===0?'url(#cw)':'url(#cb)',stroke:owner===0?'#8a8170':'#000','stroke-width':2},grp);
+        el('circle',{cx:x+35,cy:cy,r:19,fill:'none',stroke:owner===0?'rgba(0,0,0,.12)':'rgba(255,255,255,.14)','stroke-width':2},grp);
+        if(isTop && n>5){ var tx=el('text',{x:x+35,y:cy,class:'cnum',fill:owner===0?'#5a4a30':'#fff'},grp); tx.textContent=n; }
+        if(isTop && G.sel!==null && G.sel!==undefined && viewDi(N.abs(s.turn,G.sel))===di) el('circle',{cx:x+35,cy:cy,r:33,class:'selring'},grp);
+        if(isTop && srcs[di] && (G.sel===null||G.sel===undefined)) el('circle',{cx:x+35,cy:cy,r:33,fill:'none',stroke:'rgba(129,182,76,.9)','stroke-width':3},grp);
+      }
+    }
+    grp.addEventListener('click',(function(d){ return function(){ onPoint(d); }; })(di));
+  }
+  // chiqarilganlar (o'ng lagan): pastda ko'ruvchi, tepada raqib
+  var me=G.view, op=1-me;
+  [[me,false],[op,true]].forEach(function(x){
+    var p=x[0], top=x[1], n=s.off[p];
+    var tray=el('g',{class:'pt'},svg);
+    el('rect',{x:912,y:top?20:370,width:68,height:330,rx:8,fill:(!top&&offTg)?'rgba(129,182,76,.6)':'transparent'},tray);
+    for(var i=0;i<n;i++){ var yy= top? 30+i*20 : 690-i*20-14; el('rect',{x:920,y:yy,width:52,height:14,rx:4,fill:p===0?'#efe7d6':'#222',stroke:p===0?'#8a8170':'#000'},tray); }
+    if(!top) tray.addEventListener('click',function(){ onOff(); });
+  });
+  drawDice(s.dice, false, null);
+}
+function drawDice(d, anim, owners){
+  var old=svg.querySelector('#dice'); if(old) old.remove();
+  if(!d) return;
+  var g=el('g',{id:'dice'},svg), turnBottom = owners ? null : (G.s.turn===G.view || G.mode==='local' && G.s.turn===0);
+  var cx = owners ? 460 : (G.s.turn===G.view? 690 : 230);
+  [0,1].forEach(function(i){
+    var v=d[i], x=owners? (i===0? (G.view===0? 640:240) : (G.view===1? 640:240)) : cx-62+i*68, y=331;
+    if(owners){ x = (owners[i]===G.view)? 660 : 240; }
+    var used = !owners && G.s.left.indexOf(v)<0 && !(d[0]===d[1] && G.s.left.length>(i===0?2:0));
+    var dg=el('g',{class:'die'+(anim?' roll':''),style:'transform-origin:'+(x+29)+'px '+(y+29)+'px'},g);
+    el('rect',{x:x,y:y,width:58,height:58,rx:11,fill:owners&&owners[i]===1?'#2a2a2a':'#fff',stroke:'#3d220e','stroke-width':2.5,opacity:used?.4:1},dg);
+    var P={1:[[29,29]],2:[[16,16],[42,42]],3:[[16,16],[29,29],[42,42]],4:[[16,16],[42,16],[16,42],[42,42]],5:[[16,16],[42,16],[29,29],[16,42],[42,42]],6:[[16,14],[42,14],[16,29],[42,29],[16,44],[42,44]]}[v];
+    P.forEach(function(p){ el('circle',{cx:x+p[0],cy:y+p[1],r:5.5,fill:owners&&owners[i]===1?'#fff':(v===1||v===4?'#c0392b':'#222'),opacity:used?.4:1},dg); });
+  });
+  if(!owners && G.s.dice && G.s.dice[0]===G.s.dice[1]){ var tx=el('text',{x:cx,y:405,class:'cnum',fill:'#3d220e',style:'font-size:20px'},g); tx.textContent='×'+G.s.left.length; }
+  // zar tashlash tugmasi
+  var rb=document.getElementById('rollBtn'); if(rb) rb.remove();
+}
+function showRollBtn(){
+  var rb=document.getElementById('rollBtn'); if(rb) rb.remove();
+  if(!myTurn() || G.s.dice) return;
+  rb=document.createElement('button'); rb.id='rollBtn'; rb.className='bigbtn rollBtn'; rb.textContent='🎲 '+t('roll');
+  rb.onclick=function(){ rb.remove(); doRoll(); };
+  $('bwrap').appendChild(rb);
+}
+function legal(){ if(G._lS!==G.s){ G._lS=G.s; G._lg=G.s.dice?N.legalSteps(G.s):[]; } return G._lg; }
+function renderBars(){
+  var bottom=G.view, top=1-bottom; $('barTop').innerHTML=bar(top); $('barBot').innerHTML=bar(bottom);
+}
+function bar(p){
+  var on=!G.result&&G.s.turn===p&&!(G.mode==='online'&&!(G.online&&G.online.started));
+  return '<div class="avatar"><span class="mdisc p'+p+'"></span></div><div class="pinfo"><div class="pname">'+esc(pname(p))+'</div><div class="psub">'+t('off',{n:G.s.off[p]})+' · '+t('pipTxt',{n:N.pip(G.s,p)})+'</div></div><span class="turnTag'+(on?' on':'')+'">'+(on?'●':'○')+'</span>';
+}
+function renderLog(){
+  var h='', L=G.steps;
+  for(var i=0;i<L.length;i++) h+='<div class="mrow" style="grid-template-columns:28px 1fr"><span class="n"><span class="mdisc p'+L[i].p+'" style="width:14px;height:14px"></span></span><span class="mv'+(i===L.length-1?' cur':'')+'">'+L[i].txt+'</span></div>';
+  var e=$('mlist'); e.innerHTML=h; e.scrollTop=e.scrollHeight;
+}
+function updateStatus(){
+  var s=G.s, h;
+  if(G.result) h='🏁 '+t('wins',{n:pname(G.result.winner)})+' — '+(G.result.reason==='resign'?t('resigned',{n:pname(G.result.loser)}):t(G.result.mars?'mars':'oyna'));
+  else if(G.mode==='online'&&!(G.online&&G.online.started)) h=t('waiting');
+  else { var mine=G.mode==='local'||s.turn===G.me; h='<span class="mdisc p'+s.turn+'"></span> '+(G.mode==='local'?t('turnOf',{n:pname(s.turn)}):mine?t('yourTurn'):G.mode==='bot'?t('botThinking'):t('oppTurn')); if(!mine) h+=' <span class="thinking"><i></i><i></i><i></i></span>'; }
+  $('status').innerHTML=h;
+}
+function updateTools(){ var st=G.mode!=='online'||(G.online&&G.online.started); $('bResign').disabled=!!G.result||!st; $('bAgain').disabled=!G.result&&!G.log.length; }
+
+// --- harakatlar (log orqali — onlaynda ham bir xil)
+function apply(act, local){
+  var s=G.s;
+  if(act.type==='roll'){ G.s=N.roll(s,act.a,act.b); G.sel=null; GK.SND.dice(); renderAll(); drawDice(G.s.dice,true,null);
+    G.steps.push({p:s.turn,txt:'🎲 '+act.a+'–'+act.b}); renderLog(); }
+  else if(act.type==='step'){ var st=act.st; G.s=N.applyStep(s,st); G.sel=null; GK.SND.move(); GK.vib(10);
+    G.steps.push({p:s.turn,txt:(st.f+1)+(st.t>=24?' → ⬆':' → '+(st.t+1))+' ('+st.d+')'});
+    if(st.t>=24){ GK.SND.good(); }
+    renderAll(); }
+  else if(act.type==='end'){ G.s=N.endTurn(s); G.sel=null; renderAll(); }
+  G.log.push(act);
+  if(local && G.mode==='online') send(act);
+  var w=N.winner(G.s);
+  if(w>=0 && !G.result){ G.result={winner:w,reason:'off',mars:G.s.off[1-w]===0}; renderAll(); if(G.result.mars) GK.banner(fxEl,t('mars'),'gold'); setTimeout(showEnd,900); return; }
+}
+function afterChange(){ // keyingi qadamni avtomatik bajarish
+  if(G.result||busy) return;
+  var s=G.s;
+  if(s.dice && !legal().length){ // zarlar tugadi yoki yurish yo'q
+    if(isController()){
+      var noMove = s.left.length===(s.dice[0]===s.dice[1]?4:2);
+      busy=true; setTimeout(function(){ busy=false; if(G.s!==s) return; if(noMove) GK.toast(t('noMoves')); apply({type:'end'},true); afterChange(); }, noMove?1300:450);
+    }
+    return;
+  }
+  if(G.mode==='bot' && s.turn!==G.me) return botTurn();
+  showRollBtn();
+}
+function isController(){ // ushbu qurilma joriy navbatni boshqaradimi
+  if(G.mode==='local') return true;
+  if(G.mode==='bot') return true;
+  if(GK.isG()) return false; // onlaynda navbatni server yakunlaydi
+  return G.s.turn===G.me;
+}
+function sendG(a){ // server rejimi: zar va yurishni server bajaradi
+  G.online.pending=true; G.sel=null; renderBoard();
+  GK.gAct(a).then(function(r){ if(G.online) G.online.pending=false; if(!r.ok) GK.toast(t('connLost')); afterChange(); });
+}
+function doRoll(){
+  if(!myTurn()||G.s.dice) return;
+  if(G.mode==='online'&&GK.isG()){ var rb=document.getElementById('rollBtn'); if(rb) rb.remove(); sendG({t:'roll'}); return; }
+  var a=1+((Math.random()*6)|0), b=1+((Math.random()*6)|0);
+  apply({type:'roll',a:a,b:b},true); setTimeout(afterChange,650);
+}
+function onPoint(di){
+  if(!myTurn()||!G.s.dice) return;
+  var s=G.s, p=s.turn, i=N.idx(p,absOfDi(di)), lg=legal();
+  if(G.sel!==null && G.sel!==undefined){
+    var st=lg.filter(function(x){ return x.f===G.sel && x.t===i; });
+    if(st.length){ if(G.mode==='online'&&GK.isG()){ sendG({t:'step',st:st[0]}); return; } apply({type:'step',st:st[0]},true); afterChange(); return; }
+  }
+  if(lg.some(function(x){ return x.f===i; })){ G.sel=i; GK.tone(600,0.04,'sine',0.05); renderBoard(); return; }
+  G.sel=null; renderBoard();
+}
+function onOff(){
+  if(!myTurn()||G.sel===null||G.sel===undefined) return;
+  var st=legal().filter(function(x){ return x.f===G.sel && x.t>=24; });
+  if(st.length){ st.sort(function(a,b){ return a.d-b.d; }); if(G.mode==='online'&&GK.isG()){ sendG({t:'step',st:st[0]}); return; } apply({type:'step',st:st[0]},true); afterChange(); }
+}
+function getWorker(){ if(worker!==null) return worker; try{ worker=new Worker('lib/nard-engine.js'); }catch(e){ worker=false; } return worker; }
+function botTurn(){
+  busy=true; updateStatus(); var id=++job;
+  setTimeout(function(){
+    if(id!==job) return;
+    var a=1+((Math.random()*6)|0), b=1+((Math.random()*6)|0);
+    apply({type:'roll',a:a,b:b},false);
+    var s=G.s, w=getWorker();
+    var play=function(path){
+      var k=0;
+      (function next(){
+        if(id!==job) return;
+        if(k>=path.length){ busy=false; afterChange(); return; }
+        apply({type:'step',st:path[k++]},false); setTimeout(next,480);
+      })();
+    };
+    setTimeout(function(){
+      if(w){ w.onmessage=function(e){ if(e.data.id===id) play(e.data.path); }; w.postMessage({id:id,s:s,level:G.level}); }
+      else play(N.botPlay(s,G.level));
+    },700);
+  },500);
+}
+function showEnd(){
+  var r=G.result, me=G.mode==='local'?null:G.me;
+  GK.endModal({icon:r.mars?'🏆🏆':'🏆',title:me===null?t('wins',{n:pname(r.winner)}):(r.winner===me?t('youWin'):t('youLose')),
+    sub:r.reason==='resign'?t('resigned',{n:pname(r.loser)}):t(r.mars?'mars':'oyna'),win:me===null||r.winner===me,onRematch:rematch,onNew:showMenu});
+}
+function setResult(r){ if(G.result) return; G.result=r; renderAll(); setTimeout(showEnd,300); }
+
+// --- onlayn
+function initState(d){ var hc=+d.settings.hostColor, p0=(d.gen%2===0)?hc:1-hc; return {pl:[p0,1-p0],start:startRoll(),log:[]}; }
+function namesOf(d){ var n={0:'',1:''}; if(d.state) d.players.forEach(function(p){ n[d.state.pl[p.seat]]=p.name; }); return n; }
+function startOnline(info){
+  var d=info.data, seat=info.seat, me=d.state?d.state.pl[seat]:(seat===0?+d.settings.hostColor:1-d.settings.hostColor);
+  newGame({mode:'online',me:me,online:{started:!!d.state},names:namesOf(d),gen:d.gen,start:d.state?d.state.start:{a:6,b:1,first:0}});
+  GK.start({onData:onData,onReact:function(e,seat2){ var dd=G.online.pl; GK.showReact(e,anchorFor(dd?dd[seat2]:1-G.me),false); }});
+}
+function anchorFor(p){ return (p===G.view?$('barBot'):$('barTop')).querySelector('.avatar'); }
+function onData(d,seat){
+  if(!d.state) return;
+  var me=d.state.pl[seat];
+  if(d.gen!==G.gen || !G.online.started){
+    newGame({mode:'online',me:me,online:{started:true,pl:d.state.pl},names:namesOf(d),gen:d.gen,start:d.state.start});
+    if(d.gen>0) { GK.closeModal(); GK.toast(t('rematch')+'!'); }
+  }
+  G.online.pl=d.state.pl; G.names=namesOf(d);
+  G.online.srvLog=d.state.log; if(!G.online.sending) pump();
+  if(d.result && !G.result && d.state.log.length===G.log.length){ var r=d.result; setResult({winner:r.winnerP!==undefined?r.winnerP:d.state.pl[r.winner],reason:r.reason,loser:r.loser!==undefined&&r.loser!==null?d.state.pl[r.loser]:undefined,mars:r.mars}); }
+  if(d.result && d.rematch && !d.rematch[seat] && Object.keys(d.rematch).length && !G.online.rmAsked){
+    G.online.rmAsked=true;
+    GK.openModal('<h2>'+t('rematchAsk')+'</h2><div class="row"><button class="bigbtn gray" id="rNo">'+t('decline')+'</button><button class="bigbtn" id="rYes">'+t('accept')+'</button></div>',true);
+    $('rNo').onclick=GK.closeModal; $('rYes').onclick=function(){ GK.closeModal(); GK.action('rematch',initState); };
+  }
+  renderBars(); updateStatus(); updateTools();
+}
+function pump(){ // serverdagi yangi harakatlarni ketma-ket ko'rsatish
+  var L=G.online&&G.online.srvLog; if(busy||!L||L.length<=G.log.length||G.result) return;
+  var act=L[G.log.length], prev=G.log[G.log.length-1];
+  apply(act,false);
+  if(act.type==='end' && prev && prev.type==='roll') GK.toast(t('noMoves'));
+  busy=true; setTimeout(function(){ busy=false; afterChange(); pump(); }, act.type==='roll'?650:act.type==='end'?300:380);
+}
+var sendQ=[];
+function send(act){ sendQ.push({act:act,n:G.log.length-1,res:G.result}); if(!G.online.sending) flush(); }
+function flush(){
+  if(!sendQ.length){ G.online.sending=false; return; }
+  G.online.sending=true; var it=sendQ[0], gen=G.gen;
+  GK.update(function(d){ if(!d.state||d.gen!==gen||d.state.log.length!==it.n) return false; d.state.log.push(it.act); d.seq++; if(it.res) d.result={winnerP:it.res.winner,reason:'off',mars:it.res.mars}; return d; })
+    .then(function(r){ sendQ.shift(); if(!r.ok){ GK.toast(t('connLost')); sendQ=[]; } flush(); });
+}
+
+// --- menyu
+function showMenu(){
+  var m=cfg.mode;
+  var h='<h2>🎲 '+t('sub')+'</h2><div class="opt"><label class="t">'+t('modeTitle')+'</label><div class="seg" id="sMode">'+
+    [['bot','🤖 '+t('modeBot')],['local','👥 '+t('modeLocal').split('—')[0]],['online','🌐 '+t('modeOnline').split('—')[0]]].map(function(x){ return '<button data-v="'+x[0]+'"'+(m===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</div></div>';
+  if(m==='bot') h+='<div class="opt"><label class="t">'+t('level')+'</label><div class="seg" id="sLvl">'+['easy','medium','hard'].map(function(l,i){ return '<button data-v="'+l+'"'+(cfg.level===l?' class="on"':'')+'><span class="st">'+'★★★'.slice(0,i+1)+'</span>'+t(l)+'</button>'; }).join('')+'</div></div>';
+  if(m!=='local') h+='<div class="opt"><label class="t">'+t('yourColor')+'</label><div class="seg" id="sCol">'+[[0,t('white')],[1,t('black')],['r',t('random')]].map(function(x){ return '<button data-v="'+x[0]+'"'+(String(cfg.color)===String(x[0])?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</div></div>';
+  if(m==='online') h+=GK.onlinePanelHTML(); else h+='<div class="row stick"><button class="bigbtn" id="bStart">'+t('start')+'</button></div>';
+  GK.openModal(h,!!G);
+  seg('sMode',function(v){ cfg.mode=v; GK.save('nd_mode',v); showMenu(); });
+  seg('sLvl',function(v){ cfg.level=v; GK.save('nd_level',v); });
+  seg('sCol',function(v){ cfg.color=v==='r'?'r':+v; GK.save('nd_color',cfg.color); });
+  var pick=function(){ return cfg.color==='r'?(Math.random()<.5?0:1):+cfg.color; };
+  if($('bStart')) $('bStart').onclick=function(){ GK.clearRoom(); GK.closeModal(); newGame({mode:m,level:cfg.level,me:m==='local'?0:pick()}); };
+  if(m==='online') GK.bindOnline({game:'nard',maxP:2,settings:function(){ return {hostColor:pick()}; },init:initState,onStart:startOnline,onCancel:showMenu});
+}
+function seg(id,cb){ var e=$(id); if(!e) return; e.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ e.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); cb(b.dataset.v); }; }); }
+function rematch(){ if(G.mode==='online'){ GK.action('rematch',initState); GK.toast(t('rematchWait')); return; } newGame({mode:G.mode,level:G.level,me:G.mode==='bot'?1-G.me:0}); }
+$('bMenu').onclick=showMenu;
+$('bRules').onclick=function(){ GK.openModal('<h2>📖 '+t('sub')+'</h2><div style="line-height:1.7">'+t('rulesTxt')+'</div><div class="row"><button class="bigbtn" onclick="GK.closeModal()">OK</button></div>',true); };
+$('bResign').onclick=function(){ GK.confirmBox(t('confirmResign'),function(y){ if(!y) return; var loser=G.mode==='local'?G.s.turn:G.me; if(G.mode==='online') GK.action('resign'); job++; busy=false; setResult({winner:1-loser,reason:'resign',loser:loser}); }); };
+$('bAgain').onclick=function(){ if(!G.result&&G.log.length) GK.confirmBox(t('confirmNew'),function(y){ if(y) rematch(); }); else rematch(); };
+GK.buildReacts($('reacts'),function(e){
+  var me=G.mode==='local'?G.s.turn:G.me; GK.showReact(e,anchorFor(me),false);
+  if(G.mode==='online') GK.sendReact(e);
+  if(G.mode==='bot'&&Math.random()<.7) setTimeout(function(){ GK.showReact(GK.botAnswer(e),anchorFor(1-G.me),true); },1000);
+});
+GK.header({title:'title',icon:'🎲'});
+GK.onLang(function(){ if(G){ renderAll(); showRollBtn(); } });
+newGame({mode:'local',me:0});
+showMenu();
+</script>
+</body>
+</html>

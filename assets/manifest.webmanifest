@@ -1,7 +1,7 @@
 {
-  "name": "Shaxmat",
-  "short_name": "Shaxmat",
-  "description": "Shaxmat: onlayn o'yin, bot va tahlil",
+  "name": "O'yin zali",
+  "short_name": "O'yin zali",
+  "description": "Shaxmat, shashka, nard, durak",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

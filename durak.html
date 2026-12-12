@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#81b64c">
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<title>Durak</title>
+<link rel="stylesheet" href="lib/gk.css">
+<style>
+:root{--tw:min(calc(100vw - 420px),900px);--cw:clamp(50px,7.2vw,84px)}
+.playCol{width:var(--tw)}
+.felt{position:relative;border-radius:18px;background:radial-gradient(ellipse at 50% 40%,#2f8a57,#1d5c38 70%,#164a2d);box-shadow:inset 0 0 0 6px #6b4423,inset 0 0 40px rgba(0,0,0,.5),var(--shadow);padding:14px;min-height:calc(var(--cw)*4.2);display:flex;flex-direction:column;gap:10px;user-select:none;-webkit-user-select:none}
+.opps{display:flex;justify-content:space-around;gap:8px;flex-wrap:wrap}
+.opp{display:flex;flex-direction:column;align-items:center;gap:4px;color:#fff;min-width:110px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.18);transition:background .2s}
+.opp.act{background:rgba(255,235,59,.25);box-shadow:0 0 0 2px rgba(255,235,59,.6)}
+.opp.out{opacity:.5}
+.opp .nm{font-weight:800;font-size:14px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.role{font-size:11px;font-weight:900;padding:2px 7px;border-radius:10px;background:rgba(255,255,255,.2)}
+.role.a{background:#e8553d}.role.d{background:#3d7be8}
+.backs{display:flex;height:calc(var(--cw)*.62)}
+.backs .cd{width:calc(var(--cw)*.44);height:calc(var(--cw)*.62);margin-left:calc(var(--cw)*-.3);border-radius:5px}
+.backs .cd:first-child{margin-left:0}
+.mid{flex:1;display:flex;align-items:center;gap:12px;min-height:calc(var(--cw)*2.1)}
+.deckBox{position:relative;width:calc(var(--cw)*1.7);height:calc(var(--cw)*1.5);flex:none}
+.deckBox .trumpCard{position:absolute;left:calc(var(--cw)*.45);top:calc(var(--cw)*.05);transform:rotate(90deg);transform-origin:center}
+.deckBox .stack{position:absolute;left:0;top:calc(var(--cw)*.04)}
+.deckBox .cnt{position:absolute;left:4px;bottom:-4px;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 3px #000;z-index:5}
+.deckBox .tsuit{position:absolute;left:calc(var(--cw)*.35);top:calc(var(--cw)*.25);font-size:calc(var(--cw)*.9);color:rgba(255,255,255,.35)}
+.tbl{flex:1;display:flex;flex-wrap:wrap;gap:calc(var(--cw)*.28) calc(var(--cw)*.42);justify-content:center;align-content:center;min-height:calc(var(--cw)*1.9)}
+.pair{position:relative;width:var(--cw);height:calc(var(--cw)*1.42);margin-right:calc(var(--cw)*.2)}
+.pair .cd.dfn{position:absolute;left:calc(var(--cw)*.24);top:calc(var(--cw)*.22);transform:rotate(9deg)}
+.pair.tgt>.cd:first-child{box-shadow:0 0 0 3px #ffeb3b,0 0 18px #ffeb3b;cursor:pointer}
+.bitoBox{width:calc(var(--cw)*1.2);height:calc(var(--cw)*1.5);position:relative;flex:none}
+.bitoBox .cd{position:absolute;left:10%;top:6%}
+.bitoBox .cnt{position:absolute;right:0;bottom:-4px;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 3px #000;z-index:5}
+/* karta */
+.cd{width:var(--cw);height:calc(var(--cw)*1.42);border-radius:calc(var(--cw)*.09);background:#fff;position:relative;box-shadow:0 2px 5px rgba(0,0,0,.35);color:#1d1d1d;font-family:Georgia,"Times New Roman",serif;flex:none;transition:transform .18s,box-shadow .18s}
+.cd.red{color:#c62828}
+.cd .tl,.cd .br{position:absolute;font-weight:700;line-height:.95;text-align:center;font-size:calc(var(--cw)*.22)}
+.cd .tl{left:6%;top:4%}.cd .br{right:6%;bottom:4%;transform:rotate(180deg)}
+.cd .cs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(var(--cw)*.55);line-height:1}
+.cd .face{position:absolute;inset:18% 16%;border-radius:6px;border:1.5px solid currentColor;display:grid;place-items:center;font-size:calc(var(--cw)*.42);font-weight:900;background:repeating-linear-gradient(45deg,rgba(0,0,0,.025) 0 4px,transparent 4px 8px)}
+.cd.back{background:repeating-linear-gradient(45deg,#c0392b 0 4px,#a93226 4px 8px);border:3px solid #fff}
+.cd.back::after{content:"";position:absolute;inset:12%;border:2px solid rgba(255,255,255,.55);border-radius:4px}
+.cd.trump::before{content:"★";position:absolute;right:5%;top:3%;font-size:calc(var(--cw)*.17);color:#e0a800;line-height:1;pointer-events:none;font-family:sans-serif}
+.cd.in{animation:cin .35s cubic-bezier(.2,.9,.3,1.2)}
+.cd.in.up{animation-name:cinUp}
+@keyframes cin{from{transform:translateY(-70px) scale(.7);opacity:0}}
+@keyframes cinUp{from{transform:translateY(90px) scale(.7);opacity:0}}
+.pair .cd.dfn.in{animation:cinD .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes cinD{from{transform:translateY(90px) rotate(30deg) scale(.7);opacity:0}}
+/* qo'l */
+.handWrap{padding:8px 4px 2px;display:flex;justify-content:center;min-height:calc(var(--cw)*1.62)}
+.hand{display:flex;align-items:flex-end}
+.hand .cd{margin-left:var(--ov,-20px);cursor:default}
+.hand .cd:first-child{margin-left:0}
+.hand .cd.ok{cursor:pointer;transform:translateY(-10px);box-shadow:0 0 0 2px #81b64c,0 6px 12px rgba(0,0,0,.35)}
+.hand .cd.ok:hover{transform:translateY(-18px)}
+.hand .cd.sel{transform:translateY(-26px)!important;box-shadow:0 0 0 3px #ffeb3b,0 0 18px #ffeb3b}
+.hand .cd.dimc{filter:brightness(.82)}
+.actbar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:46px;align-items:center}
+.actbar .bigbtn{width:auto;padding:10px 20px;font-size:16px}
+.actbar .bigbtn.red{background:#d9534f;box-shadow:0 4px 0 #a33a37}
+.actbar .bigbtn.blue{background:#3d7be8;box-shadow:0 4px 0 #2a56a3}
+.hint{color:var(--muted);font-weight:700;font-size:14px;text-align:center;width:100%}
+.trumpTag{position:absolute;right:12px;bottom:10px;z-index:4;color:#fff;font-weight:800;font-size:13px;background:rgba(0,0,0,.25);padding:3px 9px;border-radius:12px}
+.fx{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.mlist{height:min(30vh,240px)}
+.tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:900px){:root{--tw:94vw}}
+@media (max-width:760px){:root{--tw:calc(100vw - 12px);--cw:clamp(44px,13.2vw,64px)}.felt{padding:10px;border-radius:14px}.opp{min-width:84px;padding:4px 6px}.opp .nm{font-size:12px}}
+</style>
+</head>
+<body>
+<main class="gm">
+  <div class="playCol">
+    <div class="felt" id="felt">
+      <span class="trumpTag" id="trumpTag"></span>
+      <div class="opps" id="opps"></div>
+      <div class="mid"><div class="deckBox" id="deck"></div><div class="tbl" id="tbl"></div><div class="bitoBox" id="bito"></div></div>
+      <div class="fx" id="fx"></div>
+    </div>
+    <div class="actbar" id="actbar"></div>
+    <div class="handWrap"><div class="hand" id="hand"></div></div>
+    <div class="pbar" id="meBar"></div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <div class="status" id="status"></div>
+      <div class="mlist" id="mlist"></div>
+      <div class="reacts" id="reacts"></div>
+      <div class="tools">
+        <button class="tbtn" id="bResign"><span class="i">⚑</span><span data-i="resign"></span></button>
+        <button class="tbtn" id="bAgain"><span class="i">⟳</span><span data-i="rematch"></span></button>
+        <button class="tbtn" id="bRules"><span class="i">📖</span><span data-i="rules"></span></button>
+        <button class="tbtn" id="bMenu"><span class="i">☰</span><span data-i="menu"></span></button>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="lib/durak-engine.js"></script>
+<script src="lib/gk.js"></script>
+<script>
+'use strict';
+GK.addT({
+ uz:{title:"Durak",podkidnoy:"Podkidnoy",podkidnoyD:"Oddiy durak: kartalar qo'shib turiladi",perevodnoy:"Perevodnoy",perevodnoyD:"Shu qiymatdagi karta bilan hujumni keyingi o'yinchiga o'tkazish mumkin",
+   variant:"Turi",take:"Olaman",bito:"Bito",done:"Tayyor",transfer:"O'tkazish",trump:"Kozir",deck:"Koloda",attacker:"Hujum",defender:"Himoya",
+   h_attack:"Hujum qiling — istalgan kartani tashlang",h_defend:"Yoping yoki oling",h_defendSel:"Qaysi kartani yopasiz? Stoldagi kartani bosing",h_add:"Yana karta qo'shasizmi?",h_addTake:"Raqib oladi — yana karta qo'shasizmi?",
+   w_attack:"{n} hujum qilmoqda",w_defend:"{n} himoyalanmoqda",w_add:"{n} karta qo'shmoqda",tookN:"{n} oldi ({k} ta karta)",bitoB:"Bito!",transferred:"{n} o'tkazdi!",
+   youDurak:"Siz durak bo'ldingiz 🤡",durakIs:"Durak — {n}",youOut:"Siz chiqdingiz!",notDurak:"Siz durak emassiz!",botN:"Bot {n}",out:"chiqdi",
+   l_attack:"{n}: hujum {c}",l_beat:"{n}: yopdi {c}",l_transfer:"{n}: o'tkazdi {c}",l_take:"{n}: oladi",l_add:"{n}: qo'shdi {c}",l_pass:"{n}: pas",
+   rulesTxt:"• 36 ta karta (6 dan tuzgacha). Har bir o'yinchiga 6 tadan tarqatiladi. Kolodaning ostidagi karta kozirni belgilaydi.<br>• Eng kichik koziri bor o'yinchi birinchi hujum qiladi.<br>• Himoyachi har bir kartani shu mastdagi kattaroq karta yoki kozir bilan yopadi. Yopa olmasa yoki xohlamasa — hamma kartalarni oladi.<br>• Hujumchi va boshqa o'yinchilar stolda bor qiymatdagi kartalarni qo'shishi mumkin (birinchi raundda 5 ta, keyin 6 tagacha, himoyachining kartalaridan ko'p emas).<br>• Hammasi yopilsa — «bito», kartalar chetga ketadi va himoyachi hujum qiladi. Kartalarni olsa, navbat undan keyingisiga o'tadi.<br>• Har bir raunddan keyin kartalar 6 tagacha to'ldiriladi.<br>• <b>Perevodnoy:</b> himoyachi hali birorta karta yopmagan bo'lsa, shu qiymatdagi kartani qo'yib, hujumni keyingi o'yinchiga o'tkazishi mumkin.<br>• Koloda tugagach, kartalari birinchi tugaganlar chiqadi. Oxirida kartasi qolgan — durak."},
+ ru:{title:"Дурак",podkidnoy:"Подкидной",podkidnoyD:"Классический дурак с подкидыванием",perevodnoy:"Переводной",perevodnoyD:"Можно перевести атаку картой того же достоинства",
+   variant:"Вид",take:"Беру",bito:"Бито",done:"Готово",transfer:"Перевести",trump:"Козырь",deck:"Колода",attacker:"Атака",defender:"Защита",
+   h_attack:"Ваш ход — положите любую карту",h_defend:"Отбивайтесь или берите",h_defendSel:"Какую карту побить? Нажмите на карту на столе",h_add:"Подкинуть ещё?",h_addTake:"Соперник берёт — подкинуть вдогонку?",
+   w_attack:"{n} атакует",w_defend:"{n} отбивается",w_add:"{n} подкидывает",tookN:"{n} взял(а) ({k} карт)",bitoB:"Бито!",transferred:"{n} перевёл(а)!",
+   youDurak:"Вы — дурак 🤡",durakIs:"Дурак — {n}",youOut:"Вы вышли!",notDurak:"Вы не дурак!",botN:"Бот {n}",out:"вышел",
+   l_attack:"{n}: ход {c}",l_beat:"{n}: побил {c}",l_transfer:"{n}: перевёл {c}",l_take:"{n}: беру",l_add:"{n}: подкинул {c}",l_pass:"{n}: пас",
+   rulesTxt:"• 36 карт (от шестёрки до туза), каждому раздаётся по 6. Нижняя карта колоды определяет козырь.<br>• Первым ходит игрок с младшим козырем.<br>• Защищающийся бьёт каждую карту старшей той же масти или козырем. Не может или не хочет — забирает все карты.<br>• Атакующий и другие игроки подкидывают карты того же достоинства, что уже на столе (в первом отбое до 5, затем до 6, но не больше, чем карт у защищающегося).<br>• Всё побито — «бито», карты уходят в отбой, защищавшийся ходит. Если взял — ход переходит к следующему.<br>• После каждого отбоя игроки добирают до 6 карт.<br>• <b>Переводной:</b> пока защищающийся ничего не побил, он может положить карту того же достоинства и перевести атаку на следующего игрока.<br>• Когда колода кончилась, первые избавившиеся от карт выходят. Последний с картами — дурак."},
+ en:{title:"Durak",podkidnoy:"Podkidnoy",podkidnoyD:"Classic durak with throw-ins",perevodnoy:"Perevodnoy",perevodnoyD:"You may pass the attack on with a card of the same rank",
+   variant:"Variant",take:"Take",bito:"Done",done:"Done",transfer:"Pass on",trump:"Trump",deck:"Deck",attacker:"Attack",defender:"Defense",
+   h_attack:"Your attack — play any card",h_defend:"Beat the cards or take them",h_defendSel:"Which card to beat? Tap a card on the table",h_add:"Throw in more cards?",h_addTake:"Opponent takes — throw in more?",
+   w_attack:"{n} is attacking",w_defend:"{n} is defending",w_add:"{n} is throwing in",tookN:"{n} took {k} cards",bitoB:"Beaten!",transferred:"{n} passed it on!",
+   youDurak:"You are the durak 🤡",durakIs:"The durak is {n}",youOut:"You're out!",notDurak:"You're not the durak!",botN:"Bot {n}",out:"out",
+   l_attack:"{n}: attack {c}",l_beat:"{n}: beat with {c}",l_transfer:"{n}: passed on {c}",l_take:"{n}: takes",l_add:"{n}: threw in {c}",l_pass:"{n}: pass",
+   rulesTxt:"• 36 cards (6 to ace), 6 dealt to each player. The bottom card of the deck sets the trump suit.<br>• The player with the lowest trump attacks first.<br>• The defender beats each card with a higher card of the same suit or a trump. If they can't or won't, they take all the cards.<br>• The attacker and others may throw in cards of ranks already on the table (up to 5 in the first bout, then 6, never more than the defender holds).<br>• All beaten — the cards are discarded and the defender attacks next. If the defender took, the turn passes to the next player.<br>• After each bout everyone draws up to 6 cards.<br>• <b>Perevodnoy:</b> before beating anything, the defender may add a card of the same rank to pass the attack to the next player.<br>• When the deck is empty, players who run out of cards are out. The last one holding cards is the durak."}
+});
+var D=Durak, $=GK.$, t=GK.t, esc=GK.esc;
+var cfg={v:GK.load('dk_v','podkidnoy'),n:GK.load('dk_n',2),level:GK.load('dk_level','medium'),mode:GK.load('dk_mode','bot')};
+var G=null, job=0;
+var SUITS=['♠','♣','♥','♦'];
+function rankLbl(r){ var ru=GK.cfg.lang==='ru'; return r<=10?String(r):(ru?{11:'В',12:'Д',13:'К',14:'Т'}:{11:'J',12:'Q',13:'K',14:'A'})[r]; }
+function cardTxt(c){ return rankLbl(D.rank(c))+SUITS[D.suit(c)]; }
+function cardHTML(c,cls){
+  var r=D.rank(c), su=D.suit(c), red=su>=2, l=rankLbl(r), S=SUITS[su];
+  var mid = r>10 ? '<span class="face">'+l+S+'</span>' : '<span class="cs">'+S+'</span>';
+  return '<div class="cd'+(red?' red':'')+(G&&su===G.s.trump?' trump':'')+(cls?' '+cls:'')+'" data-c="'+c+'"><span class="tl">'+l+'<br>'+S+'</span>'+mid+'<span class="br">'+l+'<br>'+S+'</span></div>';
+}
+function backHTML(cls){ return '<div class="cd back'+(cls?' '+cls:'')+'"></div>'; }
+
+function newGame(o){
+  G={paused:!!o.paused,mode:o.mode,v:o.v,n:o.n,level:o.level||'medium',me:o.me||0,s:o.s||D.create(o.n,o.v),names:o.names||null,online:o.online||null,gen:o.gen||0,sel:null,log:[],prev:null,over:false};
+  job++; $('fx').innerHTML=''; GK.SND.shuffle();
+  render(true); tick();
+}
+function pname(p){
+  if(G.mode==='online'&&G.names) return (G.names[p]||'…')+(p===G.me?' ('+t('you')+')':'');
+  return p===G.me?t('you'):t('botN',{n:p});
+}
+function avatar(p){ return p===G.me?'🙂':G.mode==='online'?'👤':['🤖','👾','🦾','🤠'][p%4]; }
+function isMyAct(){ var s=G.s; return !s.result && D.actor(s)===G.me && !(G.mode==='online'&&(!(G.online&&G.online.started)||G.online.pending)); }
+function sortHand(h){ var tr=G.s.trump; return h.slice().sort(function(a,b){ var sa=D.suit(a)===tr?9:D.suit(a), sb=D.suit(b)===tr?9:D.suit(b); return sa-sb||D.rank(a)-D.rank(b); }); }
+
+function render(fresh){
+  var s=G.s, pv=G.prev, me=G.me, act=D.actor(s);
+  $('trumpTag').innerHTML=t('trump')+': <span style="font-size:16px;color:'+(s.trump>=2?'#ff8a80':'#fff')+'">'+SUITS[s.trump]+'</span>';
+  // raqiblar
+  var oh='';
+  for(var k=1;k<s.n;k++){
+    var p=(me+k)%s.n, n=s.hands[p].length, out=!D.alive(s,p), role=(s.att===p&&!s.result)?'<span class="role a">⚔ '+t('attacker')+'</span>':(s.def===p&&!s.result)?'<span class="role d">🛡 '+t('defender')+'</span>':'';
+    var bk=''; for(var i=0;i<Math.min(n,12);i++) bk+=backHTML();
+    oh+='<div class="opp'+(act===p?' act':'')+(out?' out':'')+'" data-p="'+p+'"><div class="nm"><span class="av">'+avatar(p)+'</span>'+esc(pname(p))+'</div>'+role+'<div class="backs">'+bk+'</div><small>'+(out?'🏁 '+t('out'):n+' 🂠')+'</small></div>';
+  }
+  $('opps').innerHTML=oh;
+  // koloda
+  var dh='';
+  if(s.deck.length){ dh+='<div class="trumpCard">'+cardHTML(s.trumpCard)+'</div>'; if(s.deck.length>1){ dh+='<div class="stack">'+backHTML()+'</div>'; } dh+='<span class="cnt">'+s.deck.length+'</span>'; }
+  else dh+='<span class="tsuit">'+SUITS[s.trump]+'</span>';
+  $('deck').innerHTML=dh;
+  $('bito').innerHTML=s.discard?backHTML()+'<span class="cnt">'+s.discard+'</span>':'';
+  // stol
+  var prevT=pv?pv.table:[], th='', tg=targetsFor(G.sel);
+  s.table.forEach(function(x,i){
+    var pa=prevT[i], newA=!pa||pa.a!==x.a, newD=x.d!==null&&(!pa||pa.d!==x.d);
+    var fromMe=pv&&pv.last&&false;
+    th+='<div class="pair'+(tg[i]?' tgt':'')+'" data-i="'+i+'">'+cardHTML(x.a,newA&&!fresh?'in'+(G.s.last&&G.s.last.p===me?' up':''):'')+(x.d!==null?cardHTML(x.d,'dfn'+(newD&&!fresh?' in':'')):'')+'</div>';
+  });
+  $('tbl').innerHTML=th;
+  $('tbl').querySelectorAll('.pair').forEach(function(el){ el.onclick=function(){ onTable(+el.dataset.i); }; });
+  renderHand(fresh); renderActs(); renderMe(); renderStatus(); updateTools();
+}
+function renderHand(fresh){
+  var s=G.s, h=sortHand(s.hands[G.me]), acts=isMyAct()?D.actions(s,G.me):[], ok={};
+  acts.forEach(function(a){ if(a.c!==undefined) ok[a.c]=1; });
+  var prevH=G.prev?G.prev.hands[G.me]:h, html='';
+  h.forEach(function(c){ var isNew=prevH.indexOf(c)<0&&!fresh; html+=cardHTML(c,(ok[c]?'ok':(acts.length?'dimc':''))+(G.sel===c?' sel':'')+(isNew?' in up':'')); });
+  var el=$('hand'); el.innerHTML=html;
+  var cw=parseFloat(getComputedStyle(el.querySelector('.cd')||el).width)||70, avail=$('felt').clientWidth-16, n=h.length;
+  var ov = n>1 ? Math.min(-cw*0.18, (avail-cw*n)/(n-1)) : 0; el.style.setProperty('--ov',Math.max(ov,-cw*0.78)+'px');
+  el.querySelectorAll('.cd').forEach(function(c){ c.onclick=function(){ onCard(+c.dataset.c); }; });
+}
+function targetsFor(c){
+  var o={}; if(c===null||c===undefined||!isMyAct()) return o;
+  D.actions(G.s,G.me).forEach(function(a){ if(a.t==='beat'&&a.c===c) o[a.i]=1; }); return o;
+}
+function renderActs(){
+  var s=G.s, h='', acts=isMyAct()?D.actions(s,G.me):[];
+  var has=function(t2){ return acts.some(function(a){ return a.t===t2; }); };
+  var hint='';
+  if(acts.length){
+    if(s.phase==='attack') hint=t('h_attack');
+    else if(s.phase==='defend'){ hint=G.sel!==null?t('h_defendSel'):t('h_defend');
+      if(G.sel!==null && D.canTransfer(s,G.sel)) h+='<button class="bigbtn blue" id="aTr">↪ '+t('transfer')+'</button>';
+      h+='<button class="bigbtn red" id="aTake">✋ '+t('take')+'</button>'; }
+    else if(s.phase==='add'){ hint=s.taking?t('h_addTake'):t('h_add'); h+='<button class="bigbtn" id="aPass">✓ '+(s.taking?t('done'):t('bito'))+'</button>'; }
+  }
+  $('actbar').innerHTML=h+'<div class="hint">'+hint+'</div>';
+  if($('aTake')) $('aTake').onclick=function(){ doAct({t:'take'}); };
+  if($('aPass')) $('aPass').onclick=function(){ doAct({t:'pass'}); };
+  if($('aTr')) $('aTr').onclick=function(){ var c=G.sel; G.sel=null; doAct({t:'transfer',c:c}); };
+}
+function renderMe(){
+  var s=G.s, me=G.me, role=(s.att===me&&!s.result)?'<span class="turnTag" style="background:#e8553d;color:#fff">⚔ '+t('attacker')+'</span>':(s.def===me&&!s.result)?'<span class="turnTag" style="background:#3d7be8;color:#fff">🛡 '+t('defender')+'</span>':'';
+  $('meBar').innerHTML='<div class="avatar">'+avatar(me)+'</div><div class="pinfo"><div class="pname">'+esc(pname(me))+'</div><div class="psub">'+s.hands[me].length+' 🂠'+(D.alive(s,me)?'':' · 🏁 '+t('out'))+'</div></div>'+role;
+}
+function renderStatus(){
+  var s=G.s, a=D.actor(s), h;
+  if(s.result) h='🏁 '+(s.result.durak===null?t('draw'):t('durakIs',{n:pname(s.result.durak)}));
+  else if(G.mode==='online'&&!(G.online&&G.online.started)) h=t('waiting');
+  else if(a===G.me) h='👉 '+t('yourTurn');
+  else h=t(s.phase==='attack'?'w_attack':s.phase==='defend'?'w_defend':'w_add',{n:pname(a)})+' <span class="thinking"><i></i><i></i><i></i></span>';
+  $('status').innerHTML=h;
+}
+function renderLog(){ var e=$('mlist'); e.innerHTML=G.log.map(function(x,i){ return '<div class="mrow" style="grid-template-columns:1fr"><span class="mv'+(i===G.log.length-1?' cur':'')+'">'+x+'</span></div>'; }).join(''); e.scrollTop=e.scrollHeight; }
+function updateTools(){ $('bResign').disabled=!!G.s.result||(G.mode==='online'&&!(G.online&&G.online.started)); $('bAgain').disabled=!G.s.result&&G.s.seq===0; }
+
+// --- harakatlar
+function onCard(c){
+  if(!isMyAct()) return;
+  var s=G.s, acts=D.actions(s,G.me).filter(function(a){ return a.c===c; });
+  if(!acts.length) return;
+  if(s.phase==='attack'||s.phase==='add'){ doAct(acts[0]); return; }
+  var beats=acts.filter(function(a){ return a.t==='beat'; }), tr=acts.some(function(a){ return a.t==='transfer'; });
+  if(beats.length===1 && !tr){ doAct(beats[0]); return; }
+  G.sel = G.sel===c ? null : c; GK.tone(600,0.04,'sine',0.05); render(true);
+}
+function onTable(i){
+  if(G.sel===null||!isMyAct()) return;
+  var a=D.actions(G.s,G.me).filter(function(x){ return x.t==='beat'&&x.c===G.sel&&x.i===i; })[0];
+  if(a){ G.sel=null; doAct(a); }
+}
+function doAct(a){
+  var s=G.s, p=D.actor(s);
+  if(G.mode==='online'&&GK.isG()){ // server tekshiradi va qo'llaydi
+    if(G.online.pending) return; G.online.pending=true; G.sel=null; renderHand(true); renderActs();
+    GK.gAct(a).then(function(r){ G.online.pending=false; if(!r.ok){ GK.toast(t('connLost')); } if(G) { renderHand(true); renderActs(); } });
+    return;
+  }
+  var ns=D.act(s,p,a);
+  if(G.mode==='online'){
+    G.online.busy=true;
+    var seq=s.seq;
+    GK.update(function(d){ if(!d.state||d.gen!==G.gen||d.state.seq!==seq) return false; d.state=ns; d.seq++; if(ns.result) d.result={durak:ns.result.durak}; return d; })
+      .then(function(r){ G.online.busy=false; if(!r.ok) GK.toast(t('connLost')); });
+  }
+  setState(ns);
+}
+function setState(ns){
+  var s=G.s, L=ns.last;
+  G.prev=s; G.s=ns; G.sel=null;
+  if(L){
+    var nm=pname(L.p), c=L.c!==null&&L.c!==undefined?cardTxt(L.c):'';
+    G.log.push(t('l_'+L.t,{n:nm,c:c}));
+    if(L.t==='take') GK.SND.alert(); else GK.SND.card();
+    if(L.t==='transfer'){ GK.banner($('fx'),t('transferred',{n:nm}),'blue'); }
+  }
+  // raund tugadimi?
+  if(s.table.length && !ns.table.length && ns.lastBout){
+    var lb=ns.lastBout;
+    if(lb.took) GK.banner($('fx'),t('tookN',{n:pname(lb.def),k:lb.n}),'red'); else { GK.banner($('fx'),t('bitoB'),'green'); GK.noise(0.5,0,1800,0.2); }
+    GK.vib(20);
+  }
+  renderLog(); render(false);
+  if(ns.result && !G.over){ G.over=true; setTimeout(showEnd,900); }
+  tick();
+}
+function tick(){
+  if(!G||G.s.result||G.mode!=='bot'||G.paused) return;
+  var a=D.actor(G.s); if(a===G.me||a<0) return;
+  var id=++job, s=G.s;
+  setTimeout(function(){ if(id!==job||G.s!==s) return; var act=D.botAction(s,a,G.level); if(act) setState(D.act(s,a,act)); }, 650+Math.random()*450);
+}
+function showEnd(){
+  var r=G.s.result, me=G.me;
+  var lose=r.durak===me, draw=r.durak===null;
+  GK.endModal({icon:draw?'🤝':lose?'🤡':'🏆',title:draw?t('draw'):lose?t('youDurak'):(G.mode==='bot'&&G.n>2?t('notDurak'):t('youWin')),
+    sub:draw?'':t('durakIs',{n:pname(r.durak)}),win:draw?null:!lose,onRematch:rematch,onNew:showMenu});
+}
+
+// --- onlayn (2 kishi)
+function initState(d){ return D.create(2,d.settings.v); }
+function namesOf(d){ var n={}; d.players.forEach(function(p){ n[p.seat]=p.name; }); return n; }
+function startOnline(info){
+  var d=info.data;
+  newGame({mode:'online',v:d.settings.v,n:2,me:info.seat,s:d.state||D.create(2,d.settings.v),online:{started:!!d.state},names:namesOf(d),gen:d.gen});
+  GK.start({onData:onData,onReact:function(e,seat){ GK.showReact(e,anchorFor(seat),seat!==G.me); }});
+}
+function anchorFor(p){ if(p===G.me) return $('meBar').querySelector('.avatar'); var el=$('opps').querySelector('.opp[data-p="'+p+'"] .av'); return el||$('opps'); }
+function onData(d,seat){
+  if(!d.state) return;
+  if(d.gen!==G.gen || !G.online.started){
+    newGame({mode:'online',v:d.settings.v,n:2,me:seat,s:d.state,online:{started:true},names:namesOf(d),gen:d.gen});
+    if(d.gen>0){ GK.closeModal(); GK.toast(t('rematch')+'!'); }
+    return;
+  }
+  G.names=namesOf(d);
+  if(!G.online.busy && d.state.seq>G.s.seq) setState(d.state);
+  if(d.result && !G.s.result && d.result.reason==='resign'){ var ns=JSON.parse(JSON.stringify(G.s)); ns.result={durak:d.result.loser}; ns.phase='over'; G.s=ns; render(true); if(!G.over){ G.over=true; setTimeout(showEnd,300); } }
+  if(d.result && d.rematch && !d.rematch[seat] && Object.keys(d.rematch).length && !G.online.rmAsked){
+    G.online.rmAsked=true;
+    GK.openModal('<h2>'+t('rematchAsk')+'</h2><div class="row"><button class="bigbtn gray" id="rNo">'+t('decline')+'</button><button class="bigbtn" id="rYes">'+t('accept')+'</button></div>',true);
+    $('rNo').onclick=GK.closeModal; $('rYes').onclick=function(){ GK.closeModal(); GK.action('rematch',initState); };
+  }
+}
+
+// --- menyu
+function showMenu(){
+  var m=cfg.mode;
+  var h='<h2>🃏 '+t('title')+'</h2><div class="opt"><label class="t">'+t('variant')+'</label><div class="modes">'+
+    vb('podkidnoy','🃏',t('podkidnoy'),t('podkidnoyD'))+vb('perevodnoy','↪',t('perevodnoy'),t('perevodnoyD'))+'</div></div>'+
+    '<div class="opt"><label class="t">'+t('modeTitle')+'</label><div class="seg" id="sMode">'+[['bot','🤖 '+t('modeBot')],['online','🌐 '+t('modeOnline').split('—')[0]]].map(function(x){ return '<button data-v="'+x[0]+'"'+(m===x[0]?' class="on"':'')+'>'+x[1]+'</button>'; }).join('')+'</div></div>';
+  if(m==='bot'){
+    h+='<div class="opt"><label class="t">'+t('players')+'</label><div class="seg" id="sN">'+[2,3,4].map(function(n){ return '<button data-v="'+n+'"'+(+cfg.n===n?' class="on"':'')+'>'+n+'</button>'; }).join('')+'</div></div>';
+    h+='<div class="opt"><label class="t">'+t('level')+'</label><div class="seg" id="sLvl">'+['easy','medium','hard'].map(function(l,i){ return '<button data-v="'+l+'"'+(cfg.level===l?' class="on"':'')+'><span class="st">'+'★★★'.slice(0,i+1)+'</span>'+t(l)+'</button>'; }).join('')+'</div></div>';
+    h+='<div class="row stick"><button class="bigbtn" id="bStart">'+t('start')+'</button></div>';
+  } else h+=GK.onlinePanelHTML();
+  GK.openModal(h,!!G&&G.s.seq>0);
+  document.querySelectorAll('.mode[data-vv]').forEach(function(b){ b.onclick=function(){ cfg.v=b.dataset.vv; GK.save('dk_v',cfg.v); showMenu(); }; });
+  seg('sMode',function(v){ cfg.mode=v; GK.save('dk_mode',v); showMenu(); });
+  seg('sN',function(v){ cfg.n=+v; GK.save('dk_n',cfg.n); });
+  seg('sLvl',function(v){ cfg.level=v; GK.save('dk_level',v); });
+  if($('bStart')) $('bStart').onclick=function(){ GK.clearRoom(); GK.closeModal(); newGame({mode:'bot',v:cfg.v,n:+cfg.n,level:cfg.level,me:0}); };
+  if(m==='online') GK.bindOnline({game:'durak',maxP:2,settings:function(){ return {v:cfg.v}; },init:initState,onStart:startOnline,onCancel:showMenu});
+}
+function vb(v,ic,title,desc){ return '<button class="mode'+(cfg.v===v?' on':'')+'" data-vv="'+v+'"><span class="mi">'+ic+'</span><span><b>'+title+'</b><small>'+desc+'</small></span></button>'; }
+function seg(id,cb){ var e=$(id); if(!e) return; e.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ e.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); cb(b.dataset.v); }; }); }
+function rematch(){ if(G.mode==='online'){ GK.action('rematch',initState); GK.toast(t('rematchWait')); return; } newGame({mode:'bot',v:G.v,n:G.n,level:G.level,me:0}); }
+$('bMenu').onclick=showMenu;
+$('bRules').onclick=function(){ GK.openModal('<h2>📖 '+t('title')+'</h2><div style="line-height:1.7">'+t('rulesTxt')+'</div><div class="row"><button class="bigbtn" onclick="GK.closeModal()">OK</button></div>',true); };
+$('bResign').onclick=function(){ GK.confirmBox(t('confirmResign'),function(y){ if(!y) return; if(G.mode==='online') GK.action('resign'); job++; var ns=JSON.parse(JSON.stringify(G.s)); ns.result={durak:G.me}; ns.phase='over'; G.s=ns; render(true); if(!G.over){ G.over=true; setTimeout(showEnd,300); } }); };
+$('bAgain').onclick=function(){ if(!G.s.result&&G.s.seq) GK.confirmBox(t('confirmNew'),function(y){ if(y) rematch(); }); else rematch(); };
+GK.buildReacts($('reacts'),function(e){
+  GK.showReact(e,anchorFor(G.me),false);
+  if(G.mode==='online') GK.sendReact(e);
+  if(G.mode==='bot'&&Math.random()<.7){ var b=1+((Math.random()*(G.n-1))|0); setTimeout(function(){ GK.showReact(GK.botAnswer(e),anchorFor(b),true); },1000); }
+});
+window.addEventListener('resize',function(){ if(G) renderHand(true); });
+GK.header({title:'title',icon:'🃏'});
+GK.onLang(function(){ if(G) render(true); });
+newGame({mode:'bot',v:cfg.v,n:+cfg.n,level:cfg.level,me:0,paused:true});
+showMenu();
+</script>
+</body>
+</html>

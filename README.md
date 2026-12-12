@@ -1,14 +1,11 @@
-# Shaxmat — onlayn
+# O'yin zali
 
-Internetda havola orqali ikki kishi o'ynaydigan shaxmat: bot (past/o'rta/yuqori), UZ/RU/EN,
-kun/tun rejimi, tez reaksiyalar, doska va dona dizaynlari, Stockfish bilan o'yindan keyingi tahlil
-(xatolar, o'tkazib yuborilgan imkoniyatlar, brilliant yurishlar).
+Shaxmat, shashka (rus 8×8 va xalqaro 10×10), uzun nard va durak (podkidnoy/perevodnoy) — bitta saytda.
+Har bir o'yinda: bot (3 daraja), onlayn xona havolasi, smayliklar, UZ/RU/EN, kun/tun rejimi, telefon ko'rinishi.
 
-Sayt: https://shaxmat-online.onrender.com
-
-## Yangilash
-GitHub'da **Add file → Upload files** → shu papkadagi hamma narsani (`engine` papkasi bilan birga)
-sudrab tashlang → **Commit changes**. Render 1–3 daqiqada saytni o'zi yangilaydi.
+## Yangilash (GitHub → Render)
+GitHub'da **Add file → Upload files** → shu papkadagi hamma narsani (`lib`, `engine`, `assets` papkalari bilan) sudrab tashlang → **Commit changes**.
+Render 1–3 daqiqada saytni o'zi yangilaydi. Eski `Shaxmat.html` faylini o'chirib yuborsa ham bo'ladi.
 
 ## Litsenziya
-`engine/` papkasidagi Stockfish dvigateli GPL-3.0 litsenziyasi ostida (`engine/Stockfish-LICENSE.txt`).
+`engine/` papkasidagi Stockfish GPL-3.0 litsenziyasi ostida (`engine/Stockfish-LICENSE.txt`).
